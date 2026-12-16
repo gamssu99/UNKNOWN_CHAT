@@ -1,0 +1,15 @@
+name = "unknown-chat"
+main = "UNKNOWN_external_site/src/index.js"
+compatibility_date = "2026-12-01"
+
+[placement]
+region = "gcp:us-central1"
+
+[assets]
+directory = "./UNKNOWN_external_site/public"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+[vars]
+GEMINI_MODEL = "gemini-3.8-flash"
+GEMINI_FALLBACK_MODEL = "gemini-3.5-flash-lite"
