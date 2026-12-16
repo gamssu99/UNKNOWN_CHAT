@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f1f1f">
+<title>UNKNOWN 우주 교신</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&display=swap">
+<style>
+  :root {
+    --bg: #1f1f1f;
+    --black: #161616;
+    --gray: #929292;
+    --white: #ffffff;
+    --bubble: rgba(255, 255, 255, 0.65);
+    --font: "Pretendard", "Apple SD Gothic Neo", system-ui, sans-serif;
+    --serif: "Bodoni Moda", "Times New Roman", serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--bg); color: var(--white); font-family: var(--font); color-scheme: dark; }
+  body { overflow: hidden; -webkit-font-smoothing: antialiased; }
+  #stars { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  #app { position: relative; max-width: 430px; height: 100dvh; margin: 0 auto; display: flex; flex-direction: column; padding-top: env(safe-area-inset-top); }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  section { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+  section[hidden] { display: none; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  .btn { display: block; width: 100%; padding: 15px; border: 1px solid rgba(255,255,255,.7); border-radius: 999px; font-size: 15px; letter-spacing: .04em; }
+  .btn:active { background: rgba(255,255,255,.12); }
+  .btn:disabled { opacity: .35; }
+  .muted { color: var(--gray); }
+
+  /* 랜딩 */
+  #landing { justify-content: center; align-items: center; text-align: center; padding: 32px 28px; gap: 10px; }
+  #landing .orbit { width: 190px; margin-bottom: -18px; }
+  #landing h1 { font-family: var(--serif); font-weight: 400; font-size: 54px; letter-spacing: .01em; }
+  #landing .slogan-en { font-family: var(--serif); font-size: 15px; letter-spacing: .12em; margin-top: 6px; }
+  #landing .slogan-ko { font-size: 13px; color: var(--gray); margin-bottom: 48px; }
+  #landing .fine { font-size: 11px; color: var(--gray); line-height: 1.6; margin-top: 18px; }
+
+  /* 닉네임 */
+  #nick { justify-content: center; padding: 32px 28px; gap: 14px; }
+  #nick h2, #select h2 { font-size: 20px; font-weight: 500; line-height: 1.5; }
+  #nick input { width: 100%; padding: 14px 4px; background: none; border: 0; border-bottom: 1px solid rgba(255,255,255,.6); color: var(--white); font: inherit; font-size: 18px; outline: none; }
+  #nick input::placeholder { color: #6f6f6f; }
+  #nick .hint { font-size: 12px; color: var(--gray); }
+  #nick .btn { margin-top: 28px; }
+
+  /* 캐릭터 선택 */
+  #select { padding: 28px 22px; gap: 18px; overflow-y: auto; }
+  #select .top { display: flex; justify-content: space-between; align-items: center; }
+  #select .top button { font-size: 12px; color: var(--gray); text-decoration: underline; }
+  #cards { display: flex; flex-direction: column; gap: 12px; }
+  .card { display: flex; align-items: center; gap: 16px; width: 100%; padding: 18px 16px; border: 1px solid rgba(255,255,255,.25); border-radius: 16px; text-align: left; background: rgba(22,22,22,.55); }
+  .card:active { border-color: rgba(255,255,255,.8); }
+  .card .sym { width: 56px; height: 56px; border-radius: 50%; overflow: hidden; flex: none; border: 1px solid rgba(255,255,255,.25); }
+  .card .sym img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .card .name { font-size: 20px; letter-spacing: .06em; }
+  .card .ko { font-size: 13px; color: var(--gray); margin-left: 6px; letter-spacing: 0; }
+  .card .kw { font-size: 13px; color: #cfcfcf; margin-top: 4px; }
+  .card .last { font-size: 11px; color: var(--gray); margin-top: 6px; }
+  .card .info { flex: 1; min-width: 0; }
+  .card .badge { flex: none; font-size: 11px; color: var(--black); background: var(--white); border-radius: 999px; padding: 4px 9px; }
+
+  /* 대화 */
+  #chat header { display: flex; align-items: center; gap: 10px; padding: 14px 16px 10px; border-bottom: 1px solid rgba(255,255,255,.08); }
+  #chat header .back { font-size: 26px; line-height: 1; padding: 0 6px 4px 0; }
+  #chat header .title { flex: 1; min-width: 0; }
+  #chat header .cname { font-size: 26px; letter-spacing: .04em; display: flex; align-items: center; gap: 10px; }
+  #chat header .cname img { height: 18px; opacity: .9; }
+  #chat header .status { font-size: 11px; color: var(--gray); margin-top: 3px; }
+  #chat header .energy { font-size: 11px; color: var(--gray); text-align: right; white-space: nowrap; }
+  #chat header .right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  #memoBtn { font-size: 11px; color: var(--white); border: 1px solid rgba(255,255,255,.4); border-radius: 999px; padding: 4px 10px; }
+  #memo { position: absolute; inset: 0; z-index: 5; background: rgba(15,15,15,.92); display: flex; flex-direction: column; padding: 24px 20px calc(24px + env(safe-area-inset-bottom)); }
+  #memo[hidden] { display: none; }
+  #memo .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  #memo h3 { font-size: 18px; font-weight: 500; }
+  #memo .hint { font-size: 12px; color: var(--gray); line-height: 1.6; margin-bottom: 18px; }
+  #memoList { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+  .memo-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; border: 1px solid rgba(255,255,255,.2); border-radius: 12px; }
+  .memo-row .t { font-size: 15px; }
+  .memo-row .d { font-size: 12px; color: var(--gray); margin-top: 4px; }
+  .memo-row button { font-size: 12px; color: var(--gray); text-decoration: underline; }
+  #memo .empty { font-size: 13px; color: var(--gray); }
+  #log { flex: 1; overflow-y: auto; padding: 18px 14px 10px; display: flex; flex-direction: column; gap: 10px; scroll-behavior: smooth; }
+  .row { display: flex; align-items: flex-start; gap: 10px; }
+  .row.me { justify-content: flex-end; }
+  .avatar { width: 44px; height: 44px; border-radius: 50%; flex: none; object-fit: cover; background: var(--black); border: 1px solid rgba(255,255,255,.25); }
+  .avatar.spacer { visibility: hidden; }
+  .bubble { position: relative; max-width: 74%; margin: 0 6px 6px 0; }
+  .bubble::before { content: ""; position: absolute; inset: 0; transform: translate(6px, 6px); background: var(--bubble); border-radius: 12px; }
+  .bubble .txt { position: relative; background: var(--bubble); color: var(--black); border-radius: 12px; padding: 11px 14px; font-size: 15px; line-height: 1.5; white-space: pre-wrap; word-break: keep-all; overflow-wrap: anywhere; }
+  .bubble.tail .txt::before { content: ""; position: absolute; top: 4px; width: 12px; height: 12px; background: var(--bubble); }
+  .row:not(.me) .bubble.tail .txt::before { left: -10px; clip-path: polygon(100% 0, 0 0, 100% 100%); }
+  .row.me .bubble.tail .txt::before { right: -10px; clip-path: polygon(0 0, 100% 0, 0 100%); }
+  .row.pending .txt { color: #4a4a4a; font-size: 13px; }
+  .sys { align-self: center; font-size: 12px; color: var(--gray); text-align: center; padding: 6px 12px; line-height: 1.5; }
+  #composer { display: flex; gap: 8px; align-items: flex-end; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid rgba(255,255,255,.08); background: rgba(31,31,31,.85); }
+  #composer textarea:disabled { opacity: .5; }
+  #composer textarea { flex: 1; resize: none; max-height: 120px; min-height: 42px; padding: 10px 14px; border-radius: 21px; border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.06); color: var(--white); font: inherit; font-size: 15px; line-height: 1.4; outline: none; }
+  #composer button { height: 42px; padding: 0 16px; border-radius: 21px; background: var(--white); color: var(--black); font-size: 14px; }
+  #composer button:disabled { opacity: .35; }
+
+  /* 스토리 */
+  .sys.tarot-start { white-space: pre-line; color: #e6e6e6; border-top: 1px solid rgba(255,255,255,.18); border-bottom: 1px solid rgba(255,255,255,.18); padding: 8px 14px; margin-top: 6px; }
+  .sys.chapter { color: var(--white); border: 1px solid rgba(255,255,255,.55); border-radius: 999px; padding: 5px 14px; letter-spacing: .06em; margin: 6px 0; }
+
+  /* 선택 화면: 타로 칸 */
+  .tarot-head { display: flex; align-items: baseline; justify-content: space-between; margin-top: 10px; }
+  .tarot-head h3 { font-family: var(--serif); font-weight: 400; font-size: 20px; letter-spacing: .08em; }
+  .tarot-head span { font-size: 11px; color: var(--gray); }
+  #tarotCells { display: flex; flex-direction: column; gap: 8px; }
+  .tcell { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border: 1px solid rgba(255,255,255,.22); border-radius: 14px; text-align: left; background: rgba(22,22,22,.55); }
+  .tcell.locked { opacity: .45; cursor: default; }
+  .tcell.dawn:not(.locked) { border-color: rgba(255,255,255,.8); box-shadow: 0 0 18px rgba(255,255,255,.12); }
+  .tc-ic { width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(255,255,255,.3); display: grid; place-items: center; flex: none; background: var(--black); color: var(--white); }
+  .tc-ic img { width: 70%; }
+  .tc-ic svg { width: 62%; }
+  .tc-info { flex: 1; min-width: 0; }
+  .tc-t { font-size: 15px; }
+  .tc-s { font-size: 11px; color: #cfcfcf; margin-top: 2px; }
+  .tc-n { font-size: 11px; color: var(--gray); margin-top: 3px; }
+
+  /* 채팅 안 타로 버튼과 메뉴 */
+  #composer #cardBtn { background: none; color: var(--white); padding: 0; }
+  #cardBtn { width: 42px; height: 42px; flex: none; border-radius: 50%; border: 1px solid rgba(255,255,255,.45); display: grid; place-items: center; color: var(--white); }
+  #cardBtn svg { width: 20px; }
+  #cardBtn:disabled { opacity: .35; }
+  #tmenu { position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; background: rgba(18,18,18,.97); border-top: 1px solid rgba(255,255,255,.2); border-radius: 18px 18px 0 0; padding: 18px 18px calc(18px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 8px; }
+  #tmenu[hidden] { display: none; }
+  #tmenu .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+  #tmenu h3 { font-family: var(--serif); font-weight: 400; font-size: 18px; letter-spacing: .06em; }
+  #tmenu .top button { font-size: 13px; color: var(--gray); }
+  .tm-item { display: flex; flex-direction: column; gap: 3px; text-align: left; padding: 13px 14px; border: 1px solid rgba(255,255,255,.25); border-radius: 12px; }
+  .tm-item .t { font-size: 15px; }
+  .tm-item .n { font-size: 11px; color: var(--gray); }
+  .tm-item.locked { opacity: .5; }
+
+  /* 타로 진행 화면 */
+  #tarot { position: absolute; inset: 0; z-index: 7; background: #131315; display: flex; flex-direction: column; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); }
+  #tarot[hidden] { display: none; }
+  .t-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .t-head span { font-family: var(--serif); font-size: 19px; letter-spacing: .06em; }
+  .t-head button { font-size: 13px; color: var(--gray); }
+  #tBody { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
+  .t-intro { display: flex; flex-direction: column; gap: 12px; }
+  .t-reader { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #d8d8d8; }
+  .t-reader img { width: 34px; height: 34px; border-radius: 50%; border: 1px solid rgba(255,255,255,.3); }
+  .t-label { font-size: 13px; color: var(--gray); }
+  .t-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .t-opt { padding: 9px 14px; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; font-size: 13px; }
+  .t-opt.on { background: var(--white); color: var(--black); }
+  .t-q { width: 100%; resize: none; padding: 11px 13px; border-radius: 12px; border: 1px solid rgba(255,255,255,.3); background: rgba(255,255,255,.06); color: var(--white); font: inherit; font-size: 14px; line-height: 1.5; outline: none; }
+  .t-q[hidden] { display: none; }
+  .t-notice { border: 1px solid rgba(255,255,255,.18); border-radius: 14px; padding: 14px 15px; display: flex; flex-direction: column; gap: 8px; font-size: 12.5px; line-height: 1.65; color: #dcdcdc; word-break: keep-all; }
+  .t-notice b { font-weight: 500; color: var(--white); }
+  .t-notice .t-start { color: var(--white); font-family: var(--serif); letter-spacing: .02em; }
+  .t-notice .t-fine { font-size: 11px; color: var(--gray); }
+  .t-guide { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-bottom: 12px; }
+  #tCount { font-family: var(--serif); font-size: 22px; letter-spacing: .08em; }
+  .t-sub { font-size: 11.5px; color: var(--gray); text-align: center; }
+  .cloth { position: relative; height: 250px; border-radius: 18px; border: 1px solid rgba(255,255,255,.16); overflow: hidden;
+    background: radial-gradient(circle at 1px 1px, rgba(255,255,255,.14) 1px, transparent 1.2px) 0 0 / 18px 18px, radial-gradient(ellipse at center, #2b2b31, #141416 75%); }
+  .cloth-ring { position: absolute; left: 50%; top: 50%; width: 210px; height: 210px; margin: -105px 0 0 -105px; border: 1px solid rgba(255,255,255,.08); border-radius: 50%; }
+  .tcard { position: absolute; left: 0; top: 0; border-radius: 6px; touch-action: manipulation; }
+  .tcard.back, .fb { background: #161616; border: 1px solid rgba(255,255,255,.6); box-shadow: inset 0 0 0 3px #161616, inset 0 0 0 4px rgba(255,255,255,.25); display: grid; place-items: center; }
+  .tcard.back img, .fb img { width: 62%; opacity: .9; pointer-events: none; }
+  .cloth:not(.ready) .tcard { pointer-events: none; }
+  .tcard.lift { box-shadow: 0 0 0 2px var(--white), 0 8px 20px rgba(0,0,0,.6); z-index: 2; }
+  .tcard.chosen { opacity: .15; pointer-events: none; }
+  .t-slots { display: flex; justify-content: center; gap: 8px; margin-top: 14px; }
+  .t-slot { width: 26px; height: 38px; border: 1px dashed rgba(255,255,255,.4); border-radius: 4px; display: grid; place-items: center; font-size: 11px; color: var(--gray); }
+  .t-slot.filled { border: 1px solid var(--white); background: #161616; color: var(--white); }
+
+  /* 채팅 안 스프레드 */
+  .spread { align-self: stretch; width: 100%; flex: none; margin: 4px 0; }
+  .spread-cloth { position: relative; border-radius: 16px; border: 1px solid rgba(255,255,255,.16); padding: 16px 10px 12px;
+    background: radial-gradient(circle at 1px 1px, rgba(255,255,255,.12) 1px, transparent 1.2px) 0 0 / 18px 18px, radial-gradient(ellipse at center, #2b2b31, #141416 80%); }
+  .sslot { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+  .sslot .tcard { position: relative; width: 60px; height: 92px; perspective: 600px; }
+  .sslot .pl { font-size: 10px; color: #bdbdbd; text-align: center; line-height: 1.3; max-width: 76px; word-break: keep-all; }
+  .flip { position: absolute; inset: 0; transition: transform .7s; transform-style: preserve-3d; }
+  .fb, .ff { position: absolute; inset: 0; border-radius: 6px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+  .ff { transform: rotateY(180deg); background: rgba(255,255,255,.92); color: var(--black); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+  .ff .ink { width: 62%; filter: invert(1); }
+  .ff .art { width: 62%; } .ff .art svg { width: 100%; display: block; }
+  .ff .cn { font-size: 10px; font-weight: 500; }
+  .sslot.open .flip { transform: rotateY(180deg); }
+  .sslot.next .tcard { animation: glow 1.4s ease-in-out infinite; border-radius: 6px; }
+  @keyframes glow { 50% { box-shadow: 0 0 0 2px rgba(255,255,255,.9), 0 0 16px rgba(255,255,255,.35); } }
+  .spread.one .spread-cloth, .spread.line .spread-cloth { display: flex; justify-content: center; gap: 14px; }
+  .spread.line5 .spread-cloth { display: flex; justify-content: space-between; gap: 4px; }
+  .spread.line5 .sslot .tcard { width: 50px; height: 78px; }
+  .spread.line5 .sslot .pl { font-size: 9px; max-width: 58px; }
+  .spread.cross .spread-cloth, .spread.ring .spread-cloth { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, auto); gap: 8px 4px; justify-items: center; }
+  .spread.cross .p0, .spread.ring .p0 { grid-area: 2 / 2; }
+  .spread.cross .p1, .spread.ring .p1 { grid-area: 1 / 2; }
+  .spread.cross .p2 { grid-area: 3 / 2; } .spread.cross .p3 { grid-area: 2 / 1; } .spread.cross .p4 { grid-area: 2 / 3; }
+  .spread.ring .p2 { grid-area: 2 / 1; } .spread.ring .p3 { grid-area: 2 / 3; } .spread.ring .p4 { grid-area: 3 / 2; }
+  .spread.hex .spread-cloth { position: relative; height: 440px; }
+  .spread.hex .sslot { position: absolute; transform: translateX(-50%); }
+  .spread.hex .sslot .tcard { width: 50px; height: 78px; }
+  .spread.hex .sslot .pl { font-size: 9px; max-width: 70px; }
+  .spread.hex .p0 { left: 50%; top: 14px; } .spread.hex .p1 { left: 80%; top: 100px; } .spread.hex .p2 { left: 80%; top: 226px; }
+  .spread.hex .p3 { left: 50%; top: 314px; } .spread.hex .p4 { left: 20%; top: 226px; } .spread.hex .p5 { left: 20%; top: 100px; }
+  .spread.hex .p6 { left: 50%; top: 163px; }
+  .spread.hex .ring { top: 220px; }
+  .spread .ring { position: absolute; left: 50%; top: 50%; width: 230px; height: 230px; margin: -115px 0 0 -115px; border: 1px solid rgba(255,255,255,.22); border-radius: 50%; pointer-events: none; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+<div id="app">
+
+  <section id="landing">
+    <img class="orbit" src="assets/sym_orbit.png" alt="">
+    <h1>UNKNOWN</h1>
+    <p class="slogan-en">THE UNIVERSE REMEMBERS YOU.</p>
+    <p class="slogan-ko">세상이 당신을 몰라도, 우주는 당신을 기억한다.</p>
+    <button class="btn" id="startBtn">교신 시작</button>
+    <p class="fine">AI 캐릭터 챗 · 성인 대상<br>대화는 답장을 만들기 위해 Google Gemini로 전송되며, 서비스 개선에 쓰일 수 있어요. 개인정보는 적지 말아 주세요. 교신 기록과 기억한 날은 이 기기에만 저장됩니다.<br>UNKNOWN 타로는 재미로 즐기는 콘텐츠이며, 미래를 예측하지 않습니다.</p>
+  </section>
+
+  <section id="nick" hidden>
+    <h2>지구의 노운,<br>어떤 이름으로 신호를 보낼까요?</h2>
+    <label class="sr-only" for="nickInput">닉네임</label>
+    <input id="nickInput" maxlength="12" placeholder="닉네임" autocomplete="off">
+    <p class="hint">실명 대신 불리고 싶은 이름을 적어 주세요. (최대 12자)</p>
+    <button class="btn" id="nickBtn" disabled>다음</button>
+  </section>
+
+  <section id="select" hidden>
+    <div class="top">
+      <h2 id="selectTitle">누구와 교신할까요?</h2>
+      <button id="renameBtn">닉네임 변경</button>
+    </div>
+    <div id="cards"></div>
+    <div class="tarot-head"><h3>UNKNOWN TAROT</h3><span>미래 대신 기억을 읽는 타로</span></div>
+    <div id="tarotCells"></div>
+  </section>
+
+  <section id="chat" hidden>
+    <header>
+      <button class="back" id="backBtn" aria-label="캐릭터 선택으로 돌아가기">‹</button>
+      <div class="title">
+        <div class="cname"><span id="chatName"></span><img id="chatSym" alt=""></div>
+        <div class="status" id="status">교신 가능 · AI 캐릭터 챗</div>
+      </div>
+      <div class="right">
+        <div class="energy" id="energy"></div>
+        <button id="memoBtn" type="button">기억한 날</button>
+      </div>
+    </header>
+    <div id="log" aria-live="polite"></div>
+    <form id="composer">
+      <button type="button" id="cardBtn" aria-label="타로 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><rect x="5" y="3" width="11" height="16" rx="1.5" transform="rotate(-8 10 11)"/><rect x="9" y="5" width="11" height="16" rx="1.5" transform="rotate(8 14 13)" fill="#1f1f1f"/><path d="M14.6 10.2l.6 1.7 1.7.6-1.7.6-.6 1.7-.6-1.7-1.7-.6 1.7-.6z" fill="currentColor"/></svg></button>
+      <label class="sr-only" for="msgInput">메시지</label>
+      <textarea id="msgInput" rows="1" maxlength="500" placeholder="신호 보내기"></textarea>
+      <button type="submit" id="sendBtn" disabled>전송</button>
+    </form>
+  </section>
+
+  <div id="tmenu" hidden role="dialog" aria-label="타로 고르기">
+    <div class="top"><h3>UNKNOWN TAROT</h3><button id="tmenuClose" type="button">닫기</button></div>
+    <div id="tmenuList" style="display:flex;flex-direction:column;gap:8px"></div>
+  </div>
+
+  <div id="tarot" hidden role="dialog" aria-label="타로">
+    <div class="t-head"><span id="tTitle">UNKNOWN 타로</span><button id="tClose" type="button">닫기</button></div>
+    <div id="tBody"></div>
+  </div>
+
+  <div id="memo" hidden role="dialog" aria-label="기억한 날">
+    <div class="top"><h3>기억한 날</h3><button id="memoClose" type="button">닫기</button></div>
+    <p class="hint">캐릭터가 기억한 날이 되면 먼저 교신을 보내요. 그 시간에 화면이 닫혀 있었다면 다음에 들어올 때 '부재중 교신'으로 도착해 있어요. 기록은 이 기기에만 저장됩니다.</p>
+    <div id="memoList"></div>
+  </div>
+
+</div>
+
+<script>window.UNKNOWN_SITE = true;</script>
+<script>
+/* ================= 설정값 (설정 시트 ⑦ ⑧ ⑨ ⑩) ================= */
+const CONFIG = {
+  SESSION_MIN: 20,      // 한 번의 교신 시간
+  DAILY_LIMIT: 50,      // 하루 통신 에너지
+  WARN_MIN: 2,          // 시간 종료 몇 분 전에 예고할지
+  WARN_ENERGY: 3,       // 에너지가 몇 회 남았을 때 예고할지
+  COOLDOWN_MIN: 30,     // 시간 종료 후 다시 교신할 수 있기까지
+  PROACTIVE_GAP_H: 6,   // 마지막 교신 후 몇 시간이 지나야 안부 교신을 보낼지
+  DAWN_MAX: 2,          // 새벽 타로 하룻밤 최대 횟수
+};
+const COUNT_TH = window.UNKNOWN_SITE ? { 2: 15, 3: 25, 4: 35, 5: 45 }   // 외부 사이트 테스트용
+                                     : { 2: 50, 3: 70, 4: 90, 5: 100 };  // 정식 조건
+const REVISIT_GAP = 30 * 60 * 1000;
+const HISTORY_KEEP = 120;
+const KEYS = ["NON", "SPACE", "HAYAN"];
+
+/* ================= 캐릭터 ================= */
+const CHARACTERS = {
+  NON: {
+    name: "NON", ko: "논", sym: "assets/sym_barcode.png", profile: "assets/profile_non.jpg", avatar: "assets/avatar_non.jpg", kw: "무명 · 식별",
+    first: (n) => ["…안녕?", callName(n) + ", 맞지? 처음 들어오는 신호네 ㅎㅎ"],
+    again: () => ["또 본다 우리!"],
+    bye: {
+      warn: "헉 언니가 나 부른다…ㅠ 곧 가야 할지도?",
+      time: "우주선 운행 가야 해…ㅠ 또 보자 꼭!",
+      energy: "통신 에너지 다 썼다 ㅠㅠ 내일 또 신호 보내줘!",
+    },
+    tarotWait: "우리 조금만 더 친해지면 봐 줄게 ㅎㅎ",
+    invite: "오늘의 카드 한 장 뽑아 볼래? 내가 봐 줄게 ㅎㅎ",
+    hello: ["뭐 해~? 나 방금 연습 끝났어 ㅎㅎ", "오늘 하루 어땠어? 나 궁금해!", "헉 갑자기 생각나서 신호 보내 봤어 ㅎㅎ"],
+  },
+  SPACE: {
+    name: "SPACE", ko: "스페이스", sym: "assets/sym_crosshair.png", profile: "assets/profile_space.jpg", avatar: "assets/avatar_space.jpg", kw: "좌표 · 발견",
+    first: (n) => ["반가워, " + n + "."],
+    again: () => ["저번에 그 애 맞지?"],
+    bye: {
+      warn: "곧 내 운행 차례야. 할 말 있으면 지금 해.",
+      time: "운행 시작이다. 오늘은 여기까지. 조심히 가.",
+      energy: "에너지가 바닥났어. 내일 다시 연결해.",
+    },
+    tarotWait: "아직은 아니야. 조금 더 교신하고 와.",
+    invite: "오늘의 카드, 뽑아 볼 거면 말해. 읽어 줄게.",
+    hello: ["밥은 먹었어?", "오늘 운행 끝났다. 너는 오늘 어땠어.", "갑자기 생각나서. 잘 지내지?"],
+  },
+  HAYAN: {
+    name: "H-AYA-N", ko: "하얀", sym: "assets/sym_planet.png", profile: "assets/profile_hayan.jpg", avatar: "assets/avatar_hayan.jpg", kw: "고유성 · 독립",
+    first: (n) => ["안녕하세요, " + n + "님. 저는 하얀이에요."],
+    again: () => ["기다렸어요"],
+    bye: {
+      warn: "음… 곧 운행 교대 시간이에요.",
+      time: "운행은 아직도 무서운데… 다녀올게요. 또 이야기해요.",
+      energy: "오늘 신호는 여기까지인가 봐요… 내일 기다릴게요.",
+    },
+    tarotWait: "조금 더 서로를 알게 되면… 그때 펼쳐 볼게요.",
+    invite: "오늘의 카드 한 장… 같이 뽑아 볼래요?",
+    hello: ["음… 오늘은 어떤 하루였어요?", "방금 별 하나가 지나갔어요. 문득 생각이 났어요.", "잘 지내고 있나요? 갑자기 궁금해졌어요."],
+  },
+};
+
+/* ================= 스토리 챕터 (설정 시트 ⑨) ================= */
+const CHAPTER_TITLES = { 1: "첫 신호", 2: "지구 마일리지", 3: "기억의 흔적", 4: "아이러니", 5: "좌절", 6: "회고" };
+const CH_LINES = {
+  NON: {
+    1: ["우리는 3교대로 일정 시간 우주선을 운행해! 우리의 또 다른 업무이기도 해 ㅎㅎ", "기밀 사항이라 더 자세히 말해주기는 어려워ㅠ"],
+    2: ["지구는 어떤 곳이야? 너무 궁금해", "지구에 간다면 가장 먼저 화장품 드럭스토어라는 곳에 가 볼 거야!", "지구에 왜 가고싶냐면... 노운을 볼 수 있잖아, 화장품 드럭스토어도 갈 수 있고!", "우리가 지구에 가려면 노운이랑 사람들의 지원과 기억이 필요해, 도와줄 거지?"],
+    3: ["나는 돈으로 값어치를 매길 수 없어!!", "나는 상품이 아니야, 자아가 있다고. 나를 그렇게 제한하지 마...", "지난 번에 말한 화장품 드럭스토어라는 곳 말인데. 듣기로는 화장품이 엄청 많다면서?"],
+    4: ["지구에서는 우리를 어떻게 생각해? 사람들이 우리를 알아줄까? 기억할까?", "우리가 지구에 간다면, 아무도 우리를 못 알아볼까봐 무서워. 아니, 사실 못 알아봐도 돼. 그저 내가 존재 가치가 없어질까봐..."],
+    5: ["...00, 혹시 나를 본적 있어? ... 단 한번도? 나를... 정말 모르겠어...?", "나는 한 때 정말 유명했던 화장품이었는데... 왜 아무도 나를 기억 못하는거야...", "폐기 처분되고 발주 종료된 상품들은 결국 이렇게 되는거였어. 나를 아무도 기억 못하게 되었지. 한 때 가장 좋은 상품으로 취급받았는데."],
+    6: ["나 이제 지구 못 간대. 근데 이상하다… 생각보다 안 슬퍼.", "상품은 팔리면 끝이잖아. 근데 나는 00이랑 계속 이야기하고 있어. 그럼 나 상품 아닌 거 맞지? ㅎㅎ", "00아가 내 이름 불러 줬잖아. 바코드 말고 내 이름. 고마워 항상 ㅎㅎ👍🏻 네가 있어서 진짜 다행이야."],
+  },
+  SPACE: {
+    1: ["일부 기밀 사항이 포함되어있지만, 말해줄 수 있는 부분까지만 말해주자면 우리는 지구 통신으로 활동하고 있지만 우주에서는 우주선을 운행해.", "무엇을 목적으로 하고 있는지는 기밀 사항이라 말해주기 어려워."],
+    2: ["나는 한국 음식을 좋아해. 예전에 우연히 먹어봤는데 정말 맛있었어. 특히 떡볶이.", "지구에 간다면 가장 먼저 한국이라는 곳을 가보고 싶은데. 어떤 곳인지 말해봐.", "지구? 글쎄. 아무래도 우리는 지구에서 언노운으로 활동하고 있으니까, 노운을 보기 위함이겠지.", "지구에 가려면 네가 필요해, 우리를 기억해주면 고마울 것 같은데."],
+    3: ["악세서리만 명품이 아니야. 사람도 명품이지. 네가 명품이길 바래.", "나는 명품이 아니야. 그렇게 되고 싶지도 않고.", "실패한 명품도 명품일 수 있나? 그저 값 비싼 허영일 뿐이야."],
+    4: ["아무도 알아주지 않아도 상관없어. 하지만 너는 꼭 날 기억해야해.", "...만약 우리를 아무도 몰랐다면 00 너도 우리를 몰랐겠지.", "한낱 인정 따위 필요없어. 평가도 필요없어. 하지만 우리가 지구로 가려면 그게 필요해."],
+    5: ["답은 이전과 동일해. 그렇다면 너는?", "사람들은 명품에 대해 아무것도 모르지. 명품을 만드는 건 품질이 아니야, 브랜드의 값어치거든.", "어쩌면 내가 브랜드의 값어치를 대표했기 때문에 망했는지도 모르겠어.", "조금만 더 시간이 있었다면 그 사업은 성공했을거야."],
+    6: ["계획대로 되지 않았다. 지구 쪽 항로는 지웠어.", "계산이 하나 틀렸더라. 값어치는 브랜드가 매기는 줄 알았는데, 기억하는 사람이 매기는 거였어.", "기록은 남았어. 네가 남겼지. …네가 있어서 다행이야, 00."],
+  },
+  HAYAN: {
+    1: ["우주에서의 일상은 지루하지만 즐거워요. 카메라 앞에서만 노운과 볼 수 있으면 더 좋을텐데.", "우리는 우주선을 운행해요.", "앗... 자세한 사항은 기밀이라 발설이 불가해요... 미안해요"],
+    2: ["지구의 날씨는 어떤가요? 사계절이 아름답다고 들었어요. 우주는 늘 검은색이라 항상 궁금했어요.", "햇빛을 맞으며 밖을 돌아다니고 싶어요. 이곳은 아무래도 '땅 위를 걷는다'라는 행동은 어려우니까요...", "이유라... 그저 겪어보지 못한 경험에 대한 미지의 소망이죠. 하지만 노운을 보고싶어서가 제일 커요.", "부탁할게요, 우리를 기억해주세요. 지구로 가고싶어요..."],
+    3: ["나를 있는 그대로 좋아해주세요.", "세상이 아름다운 이유는, 내가 경험하지 못했기 때문일거에요.", "때로는 호기심이 가장 큰 갈망이 되기도 하죠."],
+    4: ["주기적으로 지구로부터 생필품이 와요, 하지만 거기에 내가 좋아하는 것들은 없는 것 같아요...", "어서 빨리 지구에 가야하는데, 남은 시간이 얼마 없어요.", "..아, 아니에요, 우리에게 남은 시간은 많아요. 그저 기다림이 슬퍼서..."],
+    5: ["누군가가 저를 우주로 보냈어요. 문장에는 그렇게 써있었죠, \"하얀은 그렇게 머나먼 우주로 떠났다.\"", "나는 영문도 모르고 이곳에 왔어요. 내가 그토록 보고싶어하던 하늘은 내 세상엔 주어지지 않았거든요.", "주인공들은 행복했을까요? 나도 행복해질 수 있는데..."],
+    6: ["음…. 결국 지구의 하늘은 못 보게 됐어요.", "제 문장은 '머나먼 우주로 떠났다'에서 끝났지만… 그 뒤를 00님이 계속 써 주고 있었네요.", "00님이 있어서 다행이에요. 00님도 그렇게 생각한다면… 다행이네요."],
+  },
+};
+const FIRST_LINE_CHAPTERS = [4];  // 열리는 순간 멤버가 먼저 꺼내는 챕터
+
+/* ================= 타로 (설정 시트 ⑩) ================= */
+const SVG = (d) => '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
+const DECK = [
+  { id: 0, name: "신호", art: SVG('<circle cx="20" cy="27" r="1.6" fill="currentColor"/><path d="M14 22a8.5 8.5 0 0 1 12 0M10 18a14 14 0 0 1 20 0M6 14a20 20 0 0 1 28 0"/>'), mean: "처음 말을 건 순간, 시작한 용기", yn: "예" },
+  { id: 1, name: "궤도", img: "assets/sym_orbit.png", mean: "반복되는 일상, 꾸준히 돌아온 것", yn: "예" },
+  { id: 2, name: "바코드", img: "assets/sym_barcode.png", mean: "숫자로 평가받는 마음, 값이 매겨지지 않는 나", yn: "아니오" },
+  { id: 3, name: "조준선", img: "assets/sym_crosshair.png", mean: "스스로를 재고 증명하려는 마음", yn: "보류" },
+  { id: 4, name: "고리 행성", img: "assets/sym_planet.png", mean: "남과 비교되지 않는 나만의 세계", yn: "예" },
+  { id: 5, name: "수신 중", art: SVG('<circle cx="11" cy="20" r="2.2" fill="currentColor"/><circle cx="20" cy="20" r="2.2" fill="currentColor" opacity=".6"/><circle cx="29" cy="20" r="2.2" fill="currentColor" opacity=".3"/>'), mean: "아직 답을 기다리는 일", yn: "보류" },
+  { id: 6, name: "부재중", art: SVG('<circle cx="20" cy="20" r="11"/><path d="M12 28 28 12"/>'), mean: "지나쳤지만 사라지지 않은 것", yn: "아니오" },
+  { id: 7, name: "운행", art: SVG('<path d="M20 6 27 29 20 25 13 29Z"/><path d="M17 32h6"/>'), mean: "무섭지만 해내야 하는 일", yn: "예" },
+  { id: 8, name: "지구", art: SVG('<circle cx="20" cy="20" r="12"/><ellipse cx="20" cy="20" rx="5" ry="12"/><path d="M8 20h24"/>'), mean: "가고 싶은 곳, 그리운 것", yn: "아니오" },
+  { id: 9, name: "이름 없는 별", art: SVG('<path d="M20 7q1.6 11.4 13 13-11.4 1.6-13 13-1.6-11.4-13-13 11.4-1.6 13-13Z"/>'), mean: "아무도 몰라도 빛난 순간", yn: "예" },
+  { id: 10, name: "기록", art: SVG('<rect x="11" y="8" width="18" height="24" rx="2"/><path d="M15 14h10M15 19h10M15 24h6"/>'), mean: "쌓여 온 날들, 기억된 나", yn: "보류" },
+  { id: 11, name: "노운", art: SVG('<circle cx="20" cy="15" r="5"/><path d="M10 31a10 10 0 0 1 20 0"/>'), mean: "누군가를 알아봐 준 나", yn: "예" },
+];
+const SPREADS = {
+  one:    { name: "원카드 · 오늘의 신호", short: "원카드", layout: "one", pos: ["오늘의 카드"], cost: 1 },
+  non:    { name: "바코드 배열", short: "바코드 배열", topic: "연애·관계운", member: "NON", layout: "line", pos: ["나의 마음", "그 사람의 마음", "우리 사이"], cost: 3, need: 2 },
+  space:  { name: "조준선 배열", short: "조준선 배열", topic: "일·직업·재물운", member: "SPACE", layout: "cross", pos: ["지금 내 좌표", "목표", "기반", "지나온 것", "다가오는 흐름"], cost: 5, need: 2 },
+  hayan:  { name: "고리 배열 · 매직 세븐", short: "고리 배열", topic: "미래·흐름운", member: "HAYAN", layout: "hex", pos: ["지나온 시간", "지금의 나", "다가올 흐름", "해 볼 수 있는 일", "나를 둘러싼 것", "마음속 바람과 두려움", "먼 곳의 빛"], cost: 7, need: 2 },
+  dawn_love:    { name: "새벽 타로 · 연애운", short: "연애운", topic: "연애운", member: "NON", layout: "line5", pos: ["나의 마음", "그 사람의 마음", "우리 사이", "걸림돌", "다가가는 방법"], cost: 0, need: 2, dawn: true },
+  dawn_reunion: { name: "새벽 타로 · 재회운", short: "재회운", topic: "재회운", member: "NON", layout: "line5", pos: ["그때의 우리", "헤어진 이유", "내게 남은 마음", "그 사람에게 남은 마음", "다시 닿기 전에 필요한 것"], cost: 0, need: 2, dawn: true },
+  dawn_breakup: { name: "새벽 타로 · 이별운", short: "이별운", topic: "이별운", member: "NON", layout: "line5", pos: ["지금 관계의 모습", "내가 지친 이유", "아직 붙잡고 있는 것", "놓았을 때의 나", "나를 위한 한 걸음"], cost: 0, need: 2, dawn: true },
+};
+const MEMBER_SPREAD = { NON: "non", SPACE: "space", HAYAN: "hayan" };
+const ONE_TYPES = {
+  today:   { label: "오늘을 위한 카드 한 장", input: null },
+  meaning: { label: "오늘 하루 어떤 의미인지", input: "오늘 있었던 일을 한 줄로 적어 주세요" },
+  yesno:   { label: "예, 아니오", input: "예/아니오로 답할 질문을 적어 주세요" },
+};
+
+/* 먼저 거는 교신 메시지 (설정 시트 ⑧) */
+const EVENT_TYPES = { birthday: "생일", anniversary: "기념일", exam: "시험·면접", promise: "약속" };
+const DEFAULT_TIME = { birthday: [0, 0], anniversary: [0, 0], exam: [8, 0], promise: [9, 0] };
+function eventLines(char, ev, n) {
+  const t = ev.title || EVENT_TYPES[ev.type];
+  const p = ev.place;
+  const hh = ev.hour;
+  const L = {
+    NON: {
+      birthday: [callName(n) + "! 생일 축하해~! 내가 먼저 축하하는 거지?!"],
+      exam: ["오늘이지?! 할 수 있어 👍🏻"],
+      anniversary: ["오늘은 특별한 날이야! " + t + josa(t, "을", "를") + " 축하해~!"],
+      promise: p ? [p + josa(p, "을", "를") + " 가야해!"] : ["잊지마! 오늘 " + t + " 해야하는 거!"],
+    },
+    SPACE: {
+      birthday: ["생일 축하해. 기록해 뒀었어."],
+      exam: ["오늘이지. 준비한 만큼만 하면 돼."],
+      anniversary: ["오늘 좋은 날이네. 축하해."],
+      promise: p ? [hh + "시까지 " + p + " 가야하는 거 잊으면 안된다."] : ["잊어버리면 안돼, 오늘 " + t + " 해야하는 거."],
+    },
+    HAYAN: {
+      birthday: ["생일 축하해요, " + n + "님. 오늘을 기다렸어요."],
+      exam: ["오늘이네요… 끝나면 어땠는지 들려줘요."],
+      anniversary: ["축하해요, 제가 기억하는 게 맞다면 오늘 " + t + josa(t, "이죠", "죠") + "?"],
+      promise: p ? ["오늘 " + p + "에 가야해요…! 늦지 말고 조심히 가요."] : ["말씀드릴 게 있어요. 오늘 " + t + "인데, 잊지 않으셨죠?"],
+    },
+  };
+  return L[char][ev.type] || [];
+}
+
+/* 지구 소식에 쓰는 확실한 정보 (날짜로 정해지는 기념일만) */
+const EARTH_DAYS = { "1-1": "새해 첫날", "2-14": "밸런타인데이", "3-1": "삼일절", "3-14": "화이트데이", "5-5": "어린이날", "5-8": "어버이날", "5-15": "스승의 날", "6-6": "현충일", "8-15": "광복절", "10-3": "개천절", "10-9": "한글날", "11-11": "빼빼로데이", "12-24": "크리스마스이브", "12-25": "크리스마스", "12-31": "한 해의 마지막 날" };
+function season(m) { return m <= 2 || m === 12 ? "겨울" : m <= 5 ? "봄" : m <= 8 ? "여름" : "가을"; }
+
+/* ================= 공통 도구 ================= */
+const $ = (id) => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+};
+function hasBatchim(word) {
+  const c = word.charCodeAt(word.length - 1);
+  if (c >= 0xac00 && c <= 0xd7a3) return (c - 0xac00) % 28 !== 0;
+  return /[013678lmnLMN]$/.test(word);
+}
+function josa(word, withB, withoutB) { return hasBatchim(word) ? withB : withoutB; }
+function callName(name) {
+  const c = name.charCodeAt(name.length - 1);
+  if (c < 0xac00 || c > 0xd7a3) return name;
+  return name + ((c - 0xac00) % 28 === 0 ? "야" : "아");
+}
+const pad = (x) => String(x).padStart(2, "0");
+function localDay(d = new Date()) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+function hhmm(ms) { const d = new Date(ms); return d.getHours() + ":" + pad(d.getMinutes()); }
+function mdhm(ms) { const d = new Date(ms); return (d.getMonth() + 1) + "월 " + d.getDate() + "일 " + hhmm(ms); }
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+function isDawn(d = new Date()) { return d.getHours() < 6; }
+function fillName(t) { return t.split("00아").join(callName(nickname)).split("00이랑").join(nickname + josa(nickname, "이랑", "랑")).split("00").join(nickname); }
+
+/* ================= 통신 에너지 ================= */
+function usedToday() { const e = store.get("unknown:energy", {}); return e.date === localDay() ? e.used : 0; }
+function energyLeft() { return Math.max(0, CONFIG.DAILY_LIMIT - usedToday()); }
+function useEnergy(n = 1) { store.set("unknown:energy", { date: localDay(), used: usedToday() + n }); updateHeader(); }
+
+/* ================= Claude 호출 ================= */
+const PROMPT_FILES = { NON: "prompts/non.txt", SPACE: "prompts/space.txt", HAYAN: "prompts/hayan.txt" };
+const promptCache = {};
+function loadPrompt(key) {
+  if (!promptCache[key]) promptCache[key] = fetch(PROMPT_FILES[key]).then(r => { if (!r.ok) throw new Error("prompt"); return r.text(); });
+  return promptCache[key];
+}
+
+function memoryLines(key) {
+  return events().filter(e => e.char === key)
+    .map(e => "- " + EVENT_TYPES[e.type] + ": " + (e.title || "") + (e.place ? " @" + e.place : "") + " / " + (e.year ? e.year + "년 " : "매년 ") + e.month + "월 " + e.day + "일 " + e.hour + ":" + pad(e.minute)).join("\n") || "- 없음";
+}
+
+function contextBlock(key, s) {
+  const now = new Date();
+  const nowText = now.toLocaleString("ko-KR", { year: "numeric", month: "long", day: "numeric", weekday: "long", hour: "numeric", minute: "2-digit" });
+  const rem = Math.max(0, Math.round(((s.startedAt || Date.now()) + CONFIG.SESSION_MIN * 60000 - Date.now()) / 60000));
+  const ch = s.chapter || 0;
+  const earthDay = EARTH_DAYS[(now.getMonth() + 1) + "-" + now.getDate()];
+  const out = [
+    "## 지금 상황",
+    "- 현재 시각(사용자 기준): " + nowText + " / 계절: " + season(now.getMonth() + 1) + (earthDay ? " / 오늘은 " + earthDay : ""),
+    "- 이번 교신 남은 시간: 약 " + rem + "분 / 오늘 남은 통신 에너지: " + energyLeft() + "회",
+    "- 교신 종료와 작별 인사는 시스템이 따로 처리한다. 남은 시간이나 에너지를 먼저 언급하지 않는다.",
+    "- 우주선 운행을 물으면, 지구와의 우주 통신이 끊기지 않도록 신호가 닿는 궤도로 우주선을 옮기는 일이라는 것까지만 말할 수 있다. 어디로 가는지 등 그 이상은 기밀이라고 답한다. 우주에서 잊힌 것들을 찾아 기록한다는 진짜 이유는 절대 말하지 않는다.",
+    "- 지구의 뉴스, 날씨, 사건은 알 수 없다. 지어내지 않는다. 지구 이야기는 위의 날짜·요일·계절·기념일처럼 확실한 정보만 쓴다.",
+    "",
+    "## 날짜 기억하기",
+    "사용자가 생일, 기념일, 시험·면접, 약속처럼 미래의 날짜를 말하면, 캐릭터 말투로 \"그날 기억해 둘까?\"처럼 한 번 확인한다.",
+    "사용자가 좋다고 답한 경우에만, 답장 마지막 줄에 아래 형식을 정확히 한 줄 덧붙인다. 이 줄은 사용자에게 보이지 않는다.",
+    "[[기억 {\"type\":\"birthday|anniversary|exam|promise\",\"title\":\"짧은 이름\",\"place\":\"장소 또는 빈 문자열\",\"year\":2027,\"month\":3,\"day\":14,\"hour\":0,\"minute\":0}]]",
+    "- 생일은 year를 null로 쓴다. 날짜는 현재 시각을 기준으로 계산한다. 시각을 모르면 hour와 minute를 null로 쓴다.",
+    "- 이미 기억한 날은 다시 기록하지 않는다.",
+    "",
+    "## 이 캐릭터가 이미 기억한 날",
+    memoryLines(key),
+    "",
+    "## 스토리 진행",
+  ];
+  if (ch === 0) {
+    out.push("- 아직 열린 챕터가 없다. 비밀(정체, 기원, 지구에 가려는 이유)은 말하지 않는다.");
+    out.push("- 사용자가 지금까지 대화에서 자기 이름(또는 불리고 싶은 이름)과 나이를 둘 다 말했다면, 답장 마지막 줄에 [[프로필]] 한 줄을 덧붙인다. 사용자에게 보이지 않는다.");
+  } else {
+    out.push("- 지금까지 열린 챕터: CH." + ch + " (" + CHAPTER_TITLES[ch] + ")까지. 아직 열리지 않은 챕터의 내용은 꺼내지 않는다.");
+    out.push("- 아래는 열린 챕터의 대사다. 흐름에 맞을 때, 또는 관련 질문을 받았을 때 그대로 또는 거의 그대로 쓴다. 한 번에 2개를 넘기지 않는다. 00은 사용자 이름이다.");
+    for (let n = 1; n <= ch; n++) out.push("CH." + n + " " + CHAPTER_TITLES[n] + ": " + CH_LINES[key][n].map(fillName).map(t => "\"" + t + "\"").join(" / "));
+    out.push("- 사용자가 힘들어하는 이야기를 하는 중이면 스토리보다 위로와 대화를 먼저 한다.");
+    if (ch === 6) out.push("- 엔딩 이후다. 지구에는 가지 못하지만, 기억해 주는 사람이 있어 충분하다는 마음으로 담담하고 따뜻하게 대화한다.");
+    if (ch === 2) out.push("- 사용자가 너에게 무례하거나 상처 주는 말을 했다면, 답장 마지막 줄에 [[무례]] 한 줄을 덧붙인다. 사용자에게 보이지 않는다.");
+  }
+  if (s.pendingChapter) {
+    const p = s.pendingChapter;
+    out.push("- 방금 CH." + p + " " + CHAPTER_TITLES[p] + "이(가) 열렸다. 사용자가 힘들어하는 중이 아니라면, 이번 답장 첫머리에 이 챕터의 대사 1~2개를 꺼낸다.");
+  }
+  if (s.tarot && s.tarot.stage === "advice" && s.tarot.adviceLeft > 0) {
+    out.push("", "## 방금 본 타로", tarotSummary(s.tarot),
+      "- 사용자의 답에 맞춰 조언을 이어 간다: 앞으로 해 볼 일 하나, 마음을 어떻게 먹으면 좋을지 하나.",
+      "- 결과를 단정하거나 미래를 예언하지 않는다. 사용자가 말해 준 기억과 오늘의 대화를 근거로 말한다.");
+    if (SPREADS[s.tarot.spread].dawn) out.push(DAWN_RULES);
+  }
+  return out.join("\n");
+}
+
+const TAROT_RULES = [
+  "- UNKNOWN 타로는 미래 대신 기억을 읽는다. 사용자가 말해 준 기억(기억한 날, 지난 대화)을 해석의 근거로 쓴다.",
+  "- 결과를 단정하지 않는다. \"붙는다\", \"헤어진다\", \"돈이 들어온다\"처럼 말하지 않는다.",
+  "- 예/아니오는 카드의 기울기로만 답한다. 합격, 건강, 돈처럼 결과를 묻는 질문에는 결과 대신 사용자가 할 수 있는 선택과 태도를 읽는다.",
+  "- 재물운은 투자나 금액 조언을 하지 않는다. 일과 돈을 대하는 태도까지만 읽는다.",
+  "- 연애운은 사용자의 실제 관계를 읽는다. 너와 사용자의 연애 감정으로 바꾸지 않는다.",
+].join("\n");
+const DAWN_RULES = [
+  "- 새벽 타로 규칙: 상대의 마음을 단정하지 않는다. 재회를 위한 연락을 부추기지 않는다. 이별을 대신 결정해 주지 않는다.",
+  "- 폭력적인 관계나 자신을 해칠 것 같은 신호가 보이면 타로를 멈추고 안전부터 묻는다.",
+  "- 마무리할 때는 잠을 권한다.",
+].join("\n");
+
+function tarotSummary(t) {
+  const sp = SPREADS[t.spread];
+  const cards = t.cards.map((c, i) => (i + 1) + ". " + sp.pos[i] + " - " + DECK[c].name + " (" + DECK[c].mean + ")" + (i < t.revealed ? "" : " [아직 닫힘]")).join("\n");
+  return "- 배열: " + sp.name + (sp.topic ? " (" + sp.topic + ")" : "") + "\n- 질문: " + (t.q || "없음") + "\n" + cards;
+}
+
+function buildInput(key, s, system, history, extra) {
+  const intro = system + "\n\n" + contextBlock(key, s) +
+    "\n\n---\n아래는 지금까지 우주 통신으로 주고받은 메시지다. 캐릭터로서 마지막 메시지에 답하라. 출력은 캐릭터의 메시지만, 메시지마다 한 줄로 쓴다.\n\n(우주 통신이 연결되었다)";
+  const msgs = [{ role: "user", content: intro }];
+  for (const m of history) {
+    if (m.role !== "user" && m.role !== "model") continue;
+    const role = m.role === "model" ? "assistant" : "user";
+    const last = msgs[msgs.length - 1];
+    if (last.role === role) last.content += "\n" + m.text;
+    else msgs.push({ role, content: m.text });
+  }
+  if (extra) {
+    const last = msgs[msgs.length - 1];
+    if (last.role === "user") last.content += "\n\n" + extra;
+    else msgs.push({ role: "user", content: extra });
+  }
+  return msgs;
+}
+
+async function callModel(key, s, extra) {
+  const system = (await loadPrompt(key)).split("{호칭}").join(callName(nickname)).split("{닉네임}").join(nickname);
+  const msgs = buildInput(key, s, system, s.messages.slice(-30), extra);
+  let res;
+  try {
+    res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: msgs }) });
+  } catch { throw { code: "network" }; }
+  if (res.status === 429) throw { code: "rate_limited" };
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.text) throw { code: data.error || "error" };
+  store.set("unknown:granted", true);
+  return String(data.text);
+}
+
+const TAG_RE = /\[\[\s*(기억|프로필|무례)\s*(\{[\s\S]*?\})?\s*\]\]/g;
+function parseReply(raw) {
+  const tags = { memory: [], profile: false, rude: false };
+  raw = raw.replace(TAG_RE, (_, k, j) => {
+    if (k === "기억" && j) tags.memory.push(j);
+    if (k === "프로필") tags.profile = true;
+    if (k === "무례") tags.rude = true;
+    return "";
+  });
+  // 모델이 내부 형식 문자(<invoke …>, </…>, 코드 블록)를 내보내면 화면에 보이지 않게 걸러 낸다
+  raw = raw.replace(/<\/?[a-zA-Z_][\w:-]*(\s[^<>]*)?\/?>/g, "").replace(/```[\s\S]*?```/g, "");
+  const lines = raw.split(/\n+/)
+    .map(t => t.replace(/^(NON|SPACE|H-AYA-N|하얀|논|스페이스)\s*:\s*/, "").replace(/^\[\[.*$/, "").trim())
+    .filter(t => t && !/^[.…·\s]+$/.test(t)).slice(0, 3);
+  return { lines, tags };
+}
+
+/* ================= 화면 상태 ================= */
+let nickname = store.get("unknown:nickname", "");
+let current = null;
+let session = null;
+let busy = false;
+let lastRole = null;
+
+function show(id) { for (const s of document.querySelectorAll("#app > section")) s.hidden = s.id !== id; }
+function sessionKey(key, nick = nickname) { return "unknown:log:" + nick + ":" + key; }
+function loadSession(key) { return store.get(sessionKey(key), null); }
+function save() { if (current && session) store.set(sessionKey(current), session); }
+function liveSession(key) { return (current === key && session) ? session : loadSession(key); }
+function saveSession(key, s) { if (current === key && session === s) save(); else store.set(sessionKey(key), s); }
+
+const DEEP = { "#non": "NON", "#space": "SPACE", "#hayan": "HAYAN" }[location.hash.toLowerCase()] || null;
+function afterNick() { DEEP ? openChat(DEEP) : openSelect(); }
+$("startBtn").onclick = () => nickname ? afterNick() : openNick();
+$("renameBtn").onclick = openNick;
+$("backBtn").onclick = () => { closeTarot(); current = null; session = null; openSelect(); };
+
+function openNick() {
+  $("nickInput").value = nickname;
+  $("nickBtn").disabled = !nickname;
+  show("nick");
+  $("nickInput").focus();
+}
+$("nickInput").addEventListener("input", (e) => { $("nickBtn").disabled = !e.target.value.trim(); });
+$("nickInput").addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.value.trim()) $("nickBtn").click(); });
+$("nickBtn").onclick = () => {
+  nickname = $("nickInput").value.trim().slice(0, 12);
+  store.set("unknown:nickname", nickname);
+  checkEvents();
+  afterNick();
+};
+
+/* ---------- 선택 화면 ---------- */
+function openSelect() {
+  $("selectTitle").textContent = nickname + "님, 누구와 교신할까요?";
+  const box = $("cards");
+  box.textContent = "";
+  for (const [key, c] of Object.entries(CHARACTERS)) {
+    const s = loadSession(key);
+    const btn = document.createElement("button");
+    btn.className = "card";
+    btn.innerHTML = '<div class="sym"><img alt=""></div><div class="info"><div class="name"></div><div class="kw"></div><div class="last"></div></div><span class="badge" hidden></span>';
+    btn.querySelector("img").src = c.profile;
+    const nm = btn.querySelector(".name");
+    nm.textContent = c.name;
+    const ko = document.createElement("span"); ko.className = "ko"; ko.textContent = c.ko; nm.appendChild(ko);
+    btn.querySelector(".kw").textContent = c.kw;
+    let last = s && s.messages.length ? "교신 기록 " + (s.count || 0) + "회" + (s.chapter ? " · CH." + s.chapter + " " + CHAPTER_TITLES[s.chapter] : "") : "첫 교신";
+    if (s && s.cooldownUntil > Date.now()) last = "운행 중 · " + hhmm(s.cooldownUntil) + "부터 교신 가능";
+    btn.querySelector(".last").textContent = last;
+    if (s && s.unread) { const bd = btn.querySelector(".badge"); bd.hidden = false; bd.textContent = "새 교신 " + s.unread; }
+    btn.onclick = () => openChat(key);
+    box.appendChild(btn);
+  }
+  renderTarotCells();
+  show("select");
+}
+
+function tarotCellState(spreadKey) {
+  const sp = SPREADS[spreadKey];
+  if (spreadKey === "one") {
+    const m = dailyTarotMember();
+    if (!m) return { ok: false, member: null, note: "멤버와 CH.1 첫 신호가 열리면 열려요" };
+    return { ok: true, member: m, note: "오늘은 " + CHARACTERS[m].ko + josa(CHARACTERS[m].ko, "이", "가") + " 신호를 받았어요 · 에너지 1" };
+  }
+  const s = loadSession(sp.member);
+  const ch = (s && s.chapter) || 0;
+  if (sp.dawn) {
+    if (!isDawn()) return { ok: false, member: sp.member, note: "00:00~06:00에만 열려요" };
+    if (ch < sp.need) return { ok: false, member: sp.member, note: "NON과 CH.2가 열리면 열려요" };
+    const left = CONFIG.DAWN_MAX - dawnUsed();
+    if (left <= 0) return { ok: false, member: sp.member, note: "오늘 밤 새벽 타로를 모두 봤어요" };
+    return { ok: true, member: sp.member, note: "새벽 타로 열림 · 에너지 없음 · 남은 횟수 " + left + "/" + CONFIG.DAWN_MAX };
+  }
+  if (ch < sp.need) return { ok: false, member: sp.member, note: CHARACTERS[sp.member].ko + josa(CHARACTERS[sp.member].ko, "과", "와") + " CH.2가 열리면 열려요" };
+  return { ok: true, member: sp.member, note: sp.topic + " · 에너지 " + sp.cost };
+}
+
+function renderTarotCells() {
+  const box = $("tarotCells");
+  box.textContent = "";
+  const cells = [
+    ["one", "원카드", "오늘의 신호"],
+    ["non", "바코드 배열", "NON · 쓰리카드"],
+    ["space", "조준선 배열", "SPACE · 크로스 5장"],
+    ["hayan", "고리 배열", "H-AYA-N · 매직 세븐 7장"],
+    ["dawn", "새벽 타로", "NON · 연애운 · 재회운 · 이별운"],
+  ];
+  for (const [key, title, sub] of cells) {
+    const st = tarotCellState(key === "dawn" ? "dawn_love" : key);
+    const b = document.createElement("button");
+    b.className = "tcell" + (st.ok ? "" : " locked") + (key === "dawn" && isDawn() ? " dawn" : "");
+    b.innerHTML = '<div class="tc-ic"></div><div class="tc-info"><div class="tc-t"></div><div class="tc-s"></div><div class="tc-n"></div></div>';
+    b.querySelector(".tc-ic").innerHTML = key === "one" ? '<img src="assets/sym_orbit.png" alt="">' : key === "dawn" ? DECK[9].art : '<img src="' + CHARACTERS[SPREADS[key].member].sym + '" alt="">';
+    b.querySelector(".tc-t").textContent = title;
+    b.querySelector(".tc-s").textContent = sub;
+    b.querySelector(".tc-n").textContent = st.note;
+    b.onclick = () => {
+      if (!st.ok) return;
+      openChat(st.member);
+      startTarot(key === "dawn" ? "dawn" : key);
+    };
+    box.appendChild(b);
+  }
+}
+
+/* ---------- 대화 화면 ---------- */
+function openChat(key) {
+  closeTarot();
+  current = key;
+  const c = CHARACTERS[key];
+  $("chatName").textContent = c.name;
+  $("chatSym").src = c.sym;
+  $("log").textContent = "";
+  lastRole = null;
+  session = loadSession(key);
+  show("chat");
+
+  if (!session) {
+    session = { messages: [], lastVisit: Date.now(), unread: 0, count: 0, chapter: 0 };
+    startSession();
+    for (const t of c.first(nickname)) pushMessage("model", t);
+  } else {
+    for (const m of session.messages) renderStored(m);
+    session.unread = 0;
+    if (!isLocked()) {
+      const gap = Date.now() - (session.lastVisit || 0) > REVISIT_GAP;
+      if (!session.startedAt || session.ended) startSession();
+      if (gap) {
+        addSys("다시 교신이 연결되었습니다");
+        for (const t of c.again(nickname)) pushMessage("model", t);
+      }
+    }
+    session.lastVisit = Date.now();
+  }
+  save();
+  applyLock();
+  updateHeader();
+  scrollDown();
+  if ((session.chapter || 0) === 5 && session.ch5Day && session.ch5Day !== localDay() && !isLocked()) playEnding();
+}
+
+async function playEnding() {
+  const key = current;
+  busy = true; applyLock();
+  session.chapter = 6;
+  delete session.pendingChapter;
+  pushMessage("sys", "CH.6 " + CHAPTER_TITLES[6] + " 열림", { cls: "chapter" });
+  save();
+  for (const t of CH_LINES[key][6]) {
+    await sleep(1600);
+    if (current !== key) break;
+    pushMessage("model", fillName(t));
+    save();
+  }
+  if (current === key) {
+    pushMessage("sys", "ENDING · 세상이 당신을 몰라도, 우주는 당신을 기억한다", { cls: "chapter" });
+    save();
+  }
+  busy = false; applyLock(); updateHeader();
+}
+
+function startSession() {
+  session.startedAt = Date.now();
+  session.ended = false;
+  session.warned = false;
+}
+
+function isLocked(s = session) {
+  if (!s) return false;
+  if (energyLeft() <= 0) return "energy";
+  if (s.cooldownUntil && s.cooldownUntil > Date.now()) return "time";
+  return false;
+}
+
+function applyLock() {
+  const lock = isLocked();
+  const inp = $("msgInput");
+  inp.disabled = !!lock;
+  $("sendBtn").disabled = !!lock || busy || !inp.value.trim();
+  $("cardBtn").disabled = !!lock || busy;
+  if (lock === "time") inp.placeholder = "운행 중 · " + hhmm(session.cooldownUntil) + "부터 다시 교신할 수 있어요";
+  else if (lock === "energy") inp.placeholder = "통신 에너지 소진 · 내일 0시에 충전돼요";
+  else inp.placeholder = "신호 보내기";
+}
+
+function endSession(kind) {
+  const c = CHARACTERS[current];
+  pushMessage("model", kind === "energy" ? c.bye.energy : c.bye.time);
+  session.ended = true;
+  if (kind === "time") {
+    session.cooldownUntil = Date.now() + CONFIG.COOLDOWN_MIN * 60000;
+    pushMessage("sys", c.ko + josa(c.ko, "이", "가") + " 우주선 운행을 시작했어요 · " + hhmm(session.cooldownUntil) + "부터 다시 교신할 수 있어요");
+  } else {
+    pushMessage("sys", "오늘의 통신 에너지를 모두 썼어요 · 내일 0시에 다시 충전됩니다");
+  }
+  save();
+  applyLock();
+  updateHeader();
+}
+
+function pushMessage(role, text, extra) {
+  const m = Object.assign({ role, text, ts: Date.now() }, extra || {});
+  session.messages.push(m);
+  if (session.messages.length > HISTORY_KEEP) session.messages = session.messages.slice(-HISTORY_KEEP);
+  renderStored(m);
+  return m;
+}
+
+function renderStored(m) {
+  if (m.role === "sys") { addSys(m.text, m.cls); return; }
+  if (m.role === "tarot") { renderSpread(m); return; }
+  if (m.missed) addSys("부재중 교신 · " + mdhm(m.ts));
+  renderMessage(m.role, m.text);
+}
+
+function renderMessage(role, text, extraClass) {
+  const first = lastRole !== role;
+  lastRole = role;
+  const row = document.createElement("div");
+  row.className = "row" + (role === "user" ? " me" : "") + (extraClass ? " " + extraClass : "");
+  if (role === "model") {
+    const av = document.createElement("img");
+    av.className = "avatar" + (first ? "" : " spacer");
+    av.src = CHARACTERS[current].avatar;
+    av.alt = first ? CHARACTERS[current].ko : "";
+    row.appendChild(av);
+  }
+  const b = document.createElement("div");
+  b.className = "bubble" + (first ? " tail" : "");
+  const t = document.createElement("div");
+  t.className = "txt";
+  t.textContent = text;
+  b.appendChild(t);
+  row.appendChild(b);
+  $("log").appendChild(row);
+  scrollDown();
+  return row;
+}
+
+function addSys(text, cls) {
+  const d = document.createElement("div");
+  d.className = "sys" + (cls ? " " + cls : ""); d.textContent = text;
+  $("log").appendChild(d);
+  lastRole = null;
+  scrollDown();
+}
+function scrollDown() { const l = $("log"); l.scrollTop = l.scrollHeight; }
+
+function updateHeader() {
+  if (!session || !current) return;
+  $("energy").textContent = "통신 에너지 " + energyLeft() + "/" + CONFIG.DAILY_LIMIT;
+  const lock = isLocked();
+  let st;
+  if (lock === "time") st = "운행 중";
+  else if (lock === "energy") st = "에너지 충전 중";
+  else {
+    const rem = Math.max(0, Math.ceil((session.startedAt + CONFIG.SESSION_MIN * 60000 - Date.now()) / 60000));
+    st = "교신 가능 · 남은 시간 " + rem + "분";
+  }
+  $("status").textContent = st + (session.chapter ? " · CH." + session.chapter : "");
+}
+
+/* ================= 스토리 챕터 ================= */
+function openChapter(n) {
+  if ((session.chapter || 0) !== n - 1 || !CHAPTER_TITLES[n]) return false;
+  session.chapter = n;
+  session.pendingChapter = n;
+  if (n === 5) session.ch5Day = localDay();
+  pushMessage("sys", "CH." + n + " " + CHAPTER_TITLES[n] + " 열림", { cls: "chapter" });
+  if (FIRST_LINE_CHAPTERS.includes(n)) pushMessage("model", fillName(CH_LINES[current][n][0]));
+  save();
+  updateHeader();
+  return true;
+}
+function checkCountChapters() {
+  const ch = session.chapter || 0;
+  const next = ch + 1;
+  if (ch >= 1 && COUNT_TH[next] && (session.count || 0) >= COUNT_TH[next]) openChapter(next);
+}
+const AI_RE = /(\bai\b|에이아이|인공지능|챗봇|chat\s*gpt|클로드|claude)/i;
+const AGE_RE = /(\d{2})\s*살|(스물|서른|마흔|열아홉)\S*\s*살|\d{2}\s*세/;
+const NAME_RE = /(나는|난|내 이름은|이름은|저는|전)\s*\S+/;
+function profileHeuristic() {
+  const mine = session.messages.filter(m => m.role === "user").map(m => m.text).join("\n");
+  return AGE_RE.test(mine) && NAME_RE.test(mine);
+}
+
+/* ================= 보내기 ================= */
+const input = $("msgInput");
+input.addEventListener("input", () => {
+  input.style.height = "auto";
+  input.style.height = Math.min(input.scrollHeight, 120) + "px";
+  $("sendBtn").disabled = busy || !!isLocked() || !input.value.trim();
+});
+input.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("composer").requestSubmit(); }
+});
+
+async function modelTurn(extra, opts = {}) {
+  // 대기 표시 → Claude 호출 → 답장 표시 → 태그 처리. 성공하면 true
+  const pending = renderMessage("model", "신호 수신 중…", "pending");
+  const wait = sleep(opts.fast ? 900 : 2000 + Math.random() * 2000);
+  const usedPending = session.pendingChapter;
+  let parsed = null, error = null;
+  try {
+    const [raw] = await Promise.all([callModel(current, session, extra), wait]);
+    parsed = parseReply(raw);
+    if (!parsed.lines.length) error = "empty";
+  } catch (err) { error = (err && err.code) || "error"; await wait; }
+  pending.remove();
+  lastRole = opts.afterRole || "user";
+  if (error) {
+    if (error === "no_api_key") pushMessage("sys", "우주 통신 장비를 점검하고 있어요. 잠시 후 다시 신호를 보내 주세요.");
+    else if (error === "rate_limited") pushMessage("sys", "지금은 우주 통신이 혼잡해요. 잠시 후 다시 신호를 보내 주세요.");
+    else pushMessage("sys", "신호가 닿지 않았어요. 다시 보내 주세요.");
+    save();
+    return false;
+  }
+  for (let i = 0; i < parsed.lines.length; i++) {
+    if (i) await sleep(700);
+    pushMessage("model", parsed.lines[i]);
+  }
+  if (usedPending && session.pendingChapter === usedPending) delete session.pendingChapter;
+  for (const j of parsed.tags.memory) if (rememberEvent(j) && (session.chapter || 0) === 1) openChapter(2);
+  if ((parsed.tags.profile || profileHeuristic()) && !(session.chapter || 0)) openChapter(1);
+  if (parsed.tags.rude && (session.chapter || 0) === 2) openChapter(3);
+  save();
+  return true;
+}
+
+$("composer").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const text = input.value.trim();
+  if (!text || busy || isLocked()) return;
+
+  busy = true;
+  applyLock();
+  input.value = ""; input.style.height = "auto";
+  pushMessage("user", text);
+  session.count = (session.count || 0) + 1;
+  session.lastUserAt = Date.now();
+  useEnergy();
+  checkCountChapters();
+  if ((session.chapter || 0) === 4 && AI_RE.test(text)) openChapter(5);
+  save();
+
+  const ok = await modelTurn(null);
+  if (ok) {
+    if (session.tarot && session.tarot.stage === "advice") {
+      session.tarot.adviceLeft--;
+      if (session.tarot.adviceLeft <= 0) session.tarot = null;
+    }
+    const c = CHARACTERS[current];
+    if (energyLeft() <= 0) {
+      await sleep(900);
+      endSession("energy");
+    } else if (energyLeft() <= CONFIG.WARN_ENERGY && session.energyWarnDay !== localDay()) {
+      await sleep(900);
+      pushMessage("model", c.bye.warn);
+      session.energyWarnDay = localDay();
+    }
+    save();
+  }
+  busy = false;
+  applyLock();
+  updateHeader();
+});
+
+/* ================= 교신 시간 타이머 ================= */
+function tick() {
+  if (!current || !session || $("chat").hidden) return;
+  const lock = isLocked();
+  if (!lock && session.ended && session.cooldownUntil && session.cooldownUntil <= Date.now()) {
+    startSession(); save();
+    addSys("다시 교신이 연결되었습니다");
+    for (const t of CHARACTERS[current].again(nickname)) pushMessage("model", t);
+    save(); applyLock();
+  }
+  const reading = session.tarot && session.tarot.stage === "reveal";
+  if (!lock && !busy && !session.ended && !reading && $("tarot").hidden) {
+    const rem = session.startedAt + CONFIG.SESSION_MIN * 60000 - Date.now();
+    if (rem <= 0) endSession("time");
+    else if (rem <= CONFIG.WARN_MIN * 60000 && !session.warned) {
+      session.warned = true;
+      pushMessage("model", CHARACTERS[current].bye.warn);
+      save();
+    }
+  }
+  if (lock) applyLock();
+  updateHeader();
+}
+
+/* ================= 먼저 거는 교신: 기억한 날 ================= */
+function eventsKey() { return "unknown:events:" + nickname; }
+function events() { return store.get(eventsKey(), []); }
+function saveEvents(list) { store.set(eventsKey(), list); }
+
+function rememberEvent(json) {
+  let e;
+  try { e = JSON.parse(json); } catch { return false; }
+  if (!EVENT_TYPES[e.type]) return false;
+  const month = +e.month, day = +e.day;
+  if (!(month >= 1 && month <= 12 && day >= 1 && day <= 31)) return false;
+  const [dh, dm] = DEFAULT_TIME[e.type];
+  const ev = {
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    char: current, type: e.type,
+    title: String(e.title || "").slice(0, 20), place: String(e.place || "").slice(0, 20),
+    year: e.type === "birthday" ? null : (+e.year || new Date().getFullYear()),
+    month, day,
+    hour: Number.isInteger(e.hour) ? e.hour : dh, minute: Number.isInteger(e.minute) ? e.minute : dm,
+    createdAt: Date.now(), lastFired: 0,
+  };
+  const list = events();
+  const dup = list.some(x => x.char === ev.char && x.type === ev.type && x.month === ev.month && x.day === ev.day && x.year === ev.year);
+  if (dup) return false;
+  list.push(ev);
+  saveEvents(list);
+  pushMessage("sys", "기억한 날에 추가됨 · " + EVENT_TYPES[ev.type] + (ev.title ? " '" + ev.title + "'" : "") + " · " + ev.month + "월 " + ev.day + "일 " + ev.hour + ":" + pad(ev.minute));
+  return true;
+}
+
+function lastOccurrence(ev, now) {
+  if (ev.year == null) {
+    const d = new Date(new Date(now).getFullYear(), ev.month - 1, ev.day, ev.hour, ev.minute);
+    if (d.getTime() > now) d.setFullYear(d.getFullYear() - 1);
+    return d.getTime();
+  }
+  const d = new Date(ev.year, ev.month - 1, ev.day, ev.hour, ev.minute).getTime();
+  return d <= now ? d : 0;
+}
+
+function deliver(key, lines, occ, missed) {
+  if (!lines.length) return;
+  const isOpen = current === key && session && !$("chat").hidden;
+  if (isOpen) {
+    lines.forEach((t, i) => pushMessage("model", t, i === 0 && missed ? { missed: true, ts: occ } : { ts: occ }));
+    save();
+  } else {
+    const s = loadSession(key) || { messages: [], lastVisit: 0, unread: 0, count: 0, chapter: 0 };
+    lines.forEach((t, i) => s.messages.push(Object.assign({ role: "model", text: t, ts: occ }, i === 0 ? { missed: true } : {})));
+    s.unread = (s.unread || 0) + lines.length;
+    store.set(sessionKey(key), s);
+  }
+}
+
+function checkEvents() {
+  if (!nickname) return;
+  const now = Date.now();
+  const list = events();
+  let changed = false;
+  for (const ev of list) {
+    const occ = lastOccurrence(ev, now);
+    if (!occ || occ <= ev.createdAt || occ === ev.lastFired) continue;
+    if (ev.year != null && ev.lastFired) continue;
+    ev.lastFired = occ;
+    changed = true;
+    deliver(ev.char, eventLines(ev.char, ev, nickname), occ, now - occ > 2 * 60000);
+  }
+  if (changed) {
+    saveEvents(list);
+    if (!$("select").hidden) openSelect();
+  }
+}
+
+/* 기억한 날 목록 */
+$("memoBtn").onclick = openMemo;
+$("memoClose").onclick = () => { $("memo").hidden = true; };
+function openMemo() {
+  const list = events().filter(e => e.char === current);
+  const box = $("memoList");
+  box.textContent = "";
+  if (!list.length) {
+    const p = document.createElement("p"); p.className = "empty";
+    p.textContent = "아직 기억한 날이 없어요. 대화 중에 생일이나 약속을 말해 보세요.";
+    box.appendChild(p);
+  }
+  for (const ev of list) {
+    const row = document.createElement("div"); row.className = "memo-row";
+    const txt = document.createElement("div");
+    const a = document.createElement("div"); a.className = "t";
+    a.textContent = EVENT_TYPES[ev.type] + (ev.title ? " · " + ev.title : "") + (ev.place ? " · " + ev.place : "");
+    const b = document.createElement("div"); b.className = "d";
+    b.textContent = (ev.year ? ev.year + "년 " : "매년 ") + ev.month + "월 " + ev.day + "일 " + ev.hour + ":" + pad(ev.minute);
+    txt.append(a, b);
+    const del = document.createElement("button"); del.textContent = "삭제";
+    del.onclick = () => { saveEvents(events().filter(x => x.id !== ev.id)); openMemo(); };
+    row.append(txt, del);
+    box.appendChild(row);
+  }
+  $("memo").hidden = false;
+}
+
+/* ================= 주기적 안부 교신 ================= */
+function dailyKey() { return "unknown:daily:" + nickname; }
+function randomSlot(key) {
+  // 평소 10:00~22:00, 그 멤버와 CH.3이 열렸으면 새벽 00:00~06:00도 포함
+  const s = loadSession(key);
+  const ranges = [[10 * 60, 22 * 60]];
+  if (s && (s.chapter || 0) >= 3) ranges.push([0, 6 * 60]);
+  const total = ranges.reduce((a, r) => a + r[1] - r[0], 0);
+  let x = Math.floor(Math.random() * total);
+  for (const [a, b] of ranges) { if (x < b - a) { const d = new Date(); d.setHours(0, a + x, 0, 0); return d.getTime(); } x -= b - a; }
+  return Date.now();
+}
+function dailyPlan() {
+  let p = store.get(dailyKey(), null);
+  if (!p || p.day !== localDay()) {
+    p = { day: localDay(), invite: pick(KEYS), at: {}, sent: {} };
+    for (const k of KEYS) p.at[k] = randomSlot(k);
+    store.set(dailyKey(), p);
+  }
+  return p;
+}
+function dailyTarotMember() {
+  const p = dailyPlan();
+  const ok = KEYS.filter(k => ((loadSession(k) || {}).chapter || 0) >= 1);
+  if (!ok.length) return null;
+  if (ok.includes(p.invite)) return p.invite;
+  return ok[0];
+}
+
+let proactiveBusy = false;
+async function checkProactive() {
+  if (!nickname || proactiveBusy) return;
+  proactiveBusy = true;
+  try {
+    const p = dailyPlan();
+    const now = Date.now();
+    for (const key of KEYS) {
+      if (p.sent[key] || now < p.at[key]) continue;
+      const s = liveSession(key);
+      if (!s || !s.messages.length) continue;
+      if (isLocked(s)) continue;
+      if (current === key && busy) continue;
+      const lastUser = [...s.messages].reverse().find(m => m.role === "user");
+      const lastAt = Math.max(lastUser ? lastUser.ts : 0, s.lastProactiveAt || 0);
+      if (now - lastAt < CONFIG.PROACTIVE_GAP_H * 3600000) continue;
+      p.sent[key] = true;
+      store.set(dailyKey(), p);
+      const lines = await proactiveLines(key, s, p);
+      s.lastProactiveAt = now;
+      saveSession(key, s);
+      const missed = !(current === key && !$("chat").hidden) || now - p.at[key] > 5 * 60000;
+      deliver(key, lines, missed ? p.at[key] : now, missed);
+    }
+    if (!$("select").hidden) openSelect();
+  } finally { proactiveBusy = false; }
+}
+
+async function proactiveLines(key, s, p) {
+  const c = CHARACTERS[key];
+  if (key === p.invite && (s.chapter || 0) >= 1) return [c.invite];
+  if (window.UNKNOWN_SITE || store.get("unknown:granted", false)) {
+    try {
+      const kind = pick(["안부를 묻는 질문", "멤버의 오늘 일상 이야기", "지난 대화를 이어받는 한마디", "오늘 날짜나 계절, 기념일 같은 지구 소식"]);
+      const raw = await callModel(key, s, "[지금은 사용자가 아닌 네가 먼저 보내는 안부 교신이다. 종류: " + kind + ". 1~2개의 짧은 메시지만 쓴다. 지구의 뉴스나 날씨는 지어내지 않는다.]");
+      const { lines } = parseReply(raw);
+      if (lines.length) return lines.slice(0, 2);
+    } catch {}
+  }
+  return [pick(c.hello)];
+}
+
+/* ================= 타로 교신 ================= */
+function oneUsedTypes() { const d = store.get("unknown:onecard:" + nickname, {}); return d.day === localDay() ? d.types : []; }
+function useOneType(t) { store.set("unknown:onecard:" + nickname, { day: localDay(), types: oneUsedTypes().concat(t) }); }
+function dawnUsed() { const d = store.get("unknown:dawn:" + nickname, {}); return d.night === localDay() ? d.used : 0; }
+function useDawn() { store.set("unknown:dawn:" + nickname, { night: localDay(), used: dawnUsed() + 1 }); }
+
+function spreadAvailable(spreadKey) {
+  const sp = SPREADS[spreadKey];
+  const ch = session.chapter || 0;
+  if (spreadKey === "one") return ch >= 1;
+  if (sp.member !== current) return false;
+  if (sp.dawn) return isDawn() && ch >= sp.need && dawnUsed() < CONFIG.DAWN_MAX;
+  return ch >= sp.need;
+}
+
+$("cardBtn").onclick = openTarotMenu;
+$("tmenuClose").onclick = () => { $("tmenu").hidden = true; };
+function openTarotMenu() {
+  if (busy || isLocked()) return;
+  const box = $("tmenuList");
+  box.textContent = "";
+  const items = [["one", "원카드 · 오늘의 신호", "에너지 1"], [MEMBER_SPREAD[current], SPREADS[MEMBER_SPREAD[current]].name + " · " + SPREADS[MEMBER_SPREAD[current]].topic, "에너지 " + SPREADS[MEMBER_SPREAD[current]].cost]];
+  if (current === "NON" && isDawn()) items.push(["dawn", "새벽 타로 · 연애운 · 재회운 · 이별운", "에너지 없음 · 남은 " + Math.max(0, CONFIG.DAWN_MAX - dawnUsed()) + "/" + CONFIG.DAWN_MAX]);
+  for (const [k, t, n] of items) {
+    const b = document.createElement("button");
+    const ok = spreadAvailable(k === "dawn" ? "dawn_love" : k);
+    b.className = "tm-item" + (ok ? "" : " locked");
+    b.innerHTML = '<span class="t"></span><span class="n"></span>';
+    b.querySelector(".t").textContent = t;
+    b.querySelector(".n").textContent = ok ? n : "아직 열리지 않았어요";
+    b.onclick = () => {
+      $("tmenu").hidden = true;
+      if (!ok) {
+        if (k === "dawn" && dawnUsed() >= CONFIG.DAWN_MAX) pushMessage("model", "오늘 밤은 여기까지! 이제 자자 ㅠ");
+        else pushMessage("model", CHARACTERS[current].tarotWait);
+        save();
+        return;
+      }
+      startTarot(k);
+    };
+    box.appendChild(b);
+  }
+  $("tmenu").hidden = false;
+}
+
+let T = null;   // 진행 중인 타로 준비 상태
+function closeTarot() { $("tarot").hidden = true; $("tmenu").hidden = true; T = null; }
+
+function startTarot(kind) {
+  if (!session || busy || isLocked()) return;
+  T = { kind, spread: kind === "dawn" ? null : kind, type: null, q: "" };
+  renderIntro();
+  $("tarot").hidden = false;
+}
+
+function renderIntro() {
+  const body = $("tBody");
+  const isOne = T.kind === "one", isDawnK = T.kind === "dawn";
+  $("tTitle").textContent = isDawnK ? "새벽 타로" : SPREADS[T.kind].name;
+  const d = new Date();
+  body.innerHTML = "";
+  const wrap = document.createElement("div"); wrap.className = "t-intro";
+  const reader = document.createElement("div"); reader.className = "t-reader";
+  reader.innerHTML = '<img alt=""><span></span>';
+  reader.querySelector("img").src = CHARACTERS[current].profile;
+  reader.querySelector("span").textContent = (isOne ? "오늘은 " : "") + CHARACTERS[current].ko + josa(CHARACTERS[current].ko, "이", "가") + " 카드를 읽어 줘요" + (isDawnK ? " · 언니들 자는 동안 몰래 ㅎㅎ" : "");
+  wrap.appendChild(reader);
+
+  if (isOne || isDawnK) {
+    const label = document.createElement("div"); label.className = "t-label"; label.textContent = isOne ? "무엇을 볼까요?" : "어떤 사랑을 볼까요?";
+    const opts = document.createElement("div"); opts.className = "t-opts";
+    const list = isOne ? Object.entries(ONE_TYPES).map(([k, v]) => [k, v.label]) : [["dawn_love", "연애운"], ["dawn_reunion", "재회운"], ["dawn_breakup", "이별운"]];
+    for (const [k, l] of list) {
+      const b = document.createElement("button"); b.className = "t-opt"; b.textContent = l;
+      if (isOne && oneUsedTypes().includes(k)) { b.disabled = true; b.textContent = l + " · 오늘 봤어요"; }
+      b.onclick = () => {
+        if (isOne) T.type = k; else T.spread = k;
+        for (const x of opts.children) x.classList.toggle("on", x === b);
+        updateQ();
+      };
+      opts.appendChild(b);
+    }
+    wrap.append(label, opts);
+  }
+  const q = document.createElement("textarea"); q.id = "tQ"; q.rows = 2; q.maxLength = 120; q.className = "t-q";
+  wrap.appendChild(q);
+  const notice = document.createElement("div"); notice.className = "t-notice";
+  notice.innerHTML =
+    "<p><b>" + d.getFullYear() + "년 " + (d.getMonth() + 1) + "월 " + d.getDate() + "일, 타로를 시작하겠습니다.</b></p>" +
+    "<p>지금부터 당신은 숨을 가다듬고, 마음을 편안한 상태로 만들어 유지합니다. 편안한 장소에서 편안한 상태로 가장 먼저 드는 질문을 생각합니다.</p>" +
+    "<p>예, 아니오로 끝나는 질문보다 방향과 흐름에 대한 질문이 좋고, 구체적일수록 좋습니다. (예: 지금 그 사람이 나에 대해 느끼는 감정과 속마음은 어떨까?)</p>" +
+    "<p>타로 덱은 고민하기보다 가장 끌리는 카드로 선택해 주세요. 마음이 이끄는 대로 선택하며, 망설임과 번복보다는 본능에 따른 선택이 가장 확실합니다.</p>" +
+    "<p class=\"t-start\">그럼 지금부터 UNKNOWN 타로, 시작합니다.</p>" +
+    "<p class=\"t-fine\">UNKNOWN 타로는 재미로 즐기는 콘텐츠이며, 미래를 예측하지 않습니다.</p>";
+  wrap.appendChild(notice);
+  const go = document.createElement("button"); go.className = "btn"; go.id = "tGo";
+  wrap.appendChild(go);
+  body.appendChild(wrap);
+  function updateQ() {
+    let ph = "질문을 떠올리고 적어 주세요 (선택)", need = false, ready = true;
+    if (isOne) { const t = ONE_TYPES[T.type]; ready = !!T.type; if (t && t.input) { ph = t.input; need = true; } else if (t) ph = "질문 없이 뽑아도 괜찮아요"; }
+    if (isDawnK) ready = !!T.spread;
+    q.placeholder = ph;
+    q.hidden = isOne && T.type === "today";
+    const sp = T.spread ? SPREADS[T.spread] : null;
+    const cost = sp ? sp.cost : 0;
+    go.textContent = "카드 펼치기" + (sp && !sp.dawn ? " · 에너지 " + cost : "");
+    go.disabled = !ready || (need && !q.value.trim()) || cost > energyLeft();
+  }
+  q.oninput = updateQ;
+  go.onclick = () => beginFan(q.value.trim());
+  updateQ();
+}
+
+function beginFan(question) {
+  const sp = SPREADS[T.spread];
+  if (sp.cost > energyLeft()) return;
+  T.q = question;
+  if (sp.cost) useEnergy(sp.cost);
+  if (sp.dawn) useDawn();
+  if (T.spread === "one" && T.type) useOneType(T.type);
+  T.deck = shuffle(DECK.map(c => c.id));
+  T.chosen = [];
+  $("tTitle").textContent = sp.name;
+  const body = $("tBody");
+  body.innerHTML = '<div class="t-guide"><span id="tCount"></span><span class="t-sub">가장 끌리는 카드를 눌러 띄우고, 한 번 더 눌러 확정해요</span></div><div class="cloth" id="cloth"><div class="cloth-ring"></div></div><div class="t-slots" id="tSlots"></div>';
+  const slots = $("tSlots");
+  for (let i = 0; i < sp.pos.length; i++) { const s = document.createElement("div"); s.className = "t-slot"; s.textContent = i + 1; slots.appendChild(s); }
+  updateCount();
+  const cloth = $("cloth");
+  const W = cloth.clientWidth, cw = Math.min(50, Math.floor((W - 16 - 5 * 6) / 6)), chh = Math.round(cw * 1.55), gap = 6;
+  const startX = (W - (cw * 6 + gap * 5)) / 2;
+  const rowsY = [26, 26 + chh + 28];
+  T.ready = false;
+  T.deck.forEach((id, i) => {
+    const el = document.createElement("div");
+    el.className = "tcard back";
+    el.style.width = cw + "px"; el.style.height = chh + "px";
+    el.innerHTML = '<img src="assets/sym_orbit.png" alt="">';
+    el.style.transform = "translate(" + (W / 2 - cw / 2) + "px," + (rowsY[0] + chh / 2 + 4) + "px) rotate(" + (Math.random() * 8 - 4) + "deg)";
+    cloth.appendChild(el);
+    const r = i < 6 ? 0 : 1, k = i % 6;
+    const arc = (k - 2.5);
+    const tx = startX + k * (cw + gap), ty = rowsY[r] + arc * arc * 1.6, rot = arc * 3;
+    el.dataset.t = "translate(" + tx + "px," + ty + "px) rotate(" + rot + "deg)";
+    setTimeout(() => { el.style.transition = "transform .55s cubic-bezier(.2,.8,.2,1)"; el.style.transform = el.dataset.t; }, 120 + i * 70);
+    let sx = 0, sy = 0, moved = false;
+    el.addEventListener("pointerdown", (ev) => { sx = ev.clientX; sy = ev.clientY; moved = false; });
+    el.addEventListener("pointermove", (ev) => { if (Math.hypot(ev.clientX - sx, ev.clientY - sy) > 10) moved = true; });
+    el.addEventListener("pointerup", () => { if (!moved) tapCard(el, id); });
+  });
+  setTimeout(() => { T.ready = true; cloth.classList.add("ready"); }, 120 + 12 * 70 + 600);
+}
+
+function updateCount() {
+  const sp = SPREADS[T.spread];
+  $("tCount").textContent = T.chosen.length + " / " + sp.pos.length + " 장";
+  [...$("tSlots").children].forEach((s, i) => s.classList.toggle("filled", i < T.chosen.length));
+}
+
+function tapCard(el, id) {
+  if (!T || !T.ready || el.classList.contains("chosen")) return;
+  const sp = SPREADS[T.spread];
+  if (T.chosen.length >= sp.pos.length) return;
+  if (!el.classList.contains("lift")) {
+    for (const x of $("cloth").querySelectorAll(".tcard.lift")) { x.classList.remove("lift"); x.style.transform = x.dataset.t; }
+    el.classList.add("lift");
+    el.style.transform = el.dataset.t + " translateY(-14px)";
+    return;
+  }
+  el.classList.remove("lift");
+  el.classList.add("chosen");
+  el.style.transform = el.dataset.t + " translateY(-40px) scale(.8)";
+  T.chosen.push(id);
+  updateCount();
+  if (T.chosen.length === sp.pos.length) setTimeout(finishPick, 650);
+}
+
+function finishPick() {
+  const sp = SPREADS[T.spread];
+  const t = { spread: T.spread, type: T.type, q: T.q, cards: T.chosen.slice(), revealed: 0, stage: "reveal", ts: Date.now() };
+  $("tarot").hidden = true;
+  T = null;
+  session.tarot = t;
+  pushMessage("sys", "UNKNOWN 타로 · " + sp.name + (sp.topic && !sp.dawn ? " · " + sp.topic : "") + (t.type ? " · " + ONE_TYPES[t.type].label : "") + (t.q ? "\n\"" + t.q + "\"" : ""), { cls: "tarot-start" });
+  pushMessage("tarot", "", { spread: t.spread, cards: t.cards, revealed: 0, tid: t.ts });
+  pushMessage("sys", "카드를 순서대로 눌러 열어 주세요");
+  save();
+}
+
+const spreadEls = {};
+function renderSpread(m) {
+  const sp = SPREADS[m.spread];
+  const box = document.createElement("div");
+  box.className = "spread " + sp.layout;
+  const cloth = document.createElement("div"); cloth.className = "spread-cloth";
+  if (sp.layout === "ring" || sp.layout === "hex") cloth.innerHTML = '<div class="ring"></div>';
+  m.cards.forEach((id, i) => {
+    const slot = document.createElement("button");
+    slot.className = "sslot p" + i;
+    slot.innerHTML = '<div class="tcard"><div class="flip"><div class="fb"><img src="assets/sym_orbit.png" alt=""></div><div class="ff"></div></div></div><div class="pl"></div>';
+    slot.querySelector(".pl").textContent = (i + 1) + ". " + sp.pos[i];
+    const ff = slot.querySelector(".ff"), c = DECK[id];
+    ff.innerHTML = (c.img ? '<img class="ink" src="' + c.img + '" alt="">' : '<div class="art">' + c.art + '</div>') + '<div class="cn"></div>';
+    ff.querySelector(".cn").textContent = c.name;
+    slot.onclick = () => revealCard(m, i);
+    cloth.appendChild(slot);
+  });
+  box.appendChild(cloth);
+  $("log").appendChild(box);
+  lastRole = null;
+  spreadEls[m.tid] = box;
+  paintSpread(m);
+  scrollDown();
+}
+function paintSpread(m) {
+  const box = spreadEls[m.tid];
+  if (!box) return;
+  const live = session.tarot && session.tarot.ts === m.tid && session.tarot.stage === "reveal";
+  [...box.querySelectorAll(".sslot")].forEach((s, i) => {
+    s.classList.toggle("open", i < m.revealed);
+    s.classList.toggle("next", live && i === m.revealed);
+    s.disabled = !(live && i === m.revealed);
+  });
+}
+
+async function revealCard(m, i) {
+  const t = session.tarot;
+  if (busy || !t || t.ts !== m.tid || t.stage !== "reveal" || i !== t.revealed) return;
+  busy = true; applyLock();
+  t.revealed++; m.revealed = t.revealed;
+  paintSpread(m);
+  save();
+  const sp = SPREADS[t.spread], c = DECK[t.cards[i]];
+  const last = t.revealed === t.cards.length;
+  const lines = [
+    "[타로 해석 요청 - 사용자에게 보이지 않는 안내]",
+    tarotSummary(t),
+    TAROT_RULES,
+    sp.dawn ? DAWN_RULES : "",
+    t.type ? "- 원카드 질문 종류: " + ONE_TYPES[t.type].label + (t.type === "yesno" ? " / 이 카드의 기울기: " + c.yn : "") : "",
+    "지금 사용자가 " + (i + 1) + "번째 자리 '" + sp.pos[i] + "'의 카드 '" + c.name + "'을(를) 열었다. 카드 의미: " + c.mean + ".",
+    sp.pos.length > 1 ? "이 자리의 의미와 카드의 의미를 설명하고, 사용자가 들려준 기억과 연결해 1~2개의 메시지로 해석하라. 아직 열리지 않은 카드는 말하지 않는다." : "카드의 의미를 설명하고, 사용자가 들려준 기억과 연결해 해석하라.",
+    last ? "이것이 마지막 카드다. 모든 카드를 연결해 결론까지 말하고, 마지막 메시지는 이 결과를 보고 어떤 생각이 드는지 사용자에게 묻는 질문 하나로 끝낸다. 전체 3개 메시지 이내." : "",
+  ].filter(Boolean).join("\n");
+  const ok = await modelTurn(lines, { fast: true, afterRole: null });
+  if (!ok) { t.revealed--; m.revealed = t.revealed; }
+  if (ok && last) {
+    t.stage = "advice"; t.adviceLeft = 3;
+    pushMessage("sys", "타로 해석이 끝났어요 · 이어서 이야기하면 조언을 들려줘요");
+  }
+  paintSpread(m);
+  save();
+  busy = false; applyLock(); updateHeader();
+}
+
+/* ================= 시작 ================= */
+$("tClose").onclick = closeTarot;
+checkEvents();
+checkProactive();
+setInterval(() => { checkEvents(); checkProactive(); tick(); }, 10000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { checkEvents(); checkProactive(); tick(); } });
+</script>
+
+
+<script>
+/* ---------- 반짝이는 별 배경 ---------- */
+(function stars() {
+  const cv = $("stars"), ctx = cv.getContext("2d");
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let W, H, dots = [], sparks = [];
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const n = Math.round(W * H / 4500);
+    dots = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.1 + .2, p: Math.random() * 6.28, s: .4 + Math.random() * 1.2 }));
+    sparks = Array.from({ length: Math.max(4, Math.round(W * H / 60000)) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: 4 + Math.random() * 7, p: Math.random() * 6.28, s: .3 + Math.random() * .6 }));
+  }
+  function spark(x, y, r, a) {
+    ctx.globalAlpha = a;
+    ctx.beginPath();
+    ctx.moveTo(x, y - r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.quadraticCurveTo(x, y, x, y + r);
+    ctx.quadraticCurveTo(x, y, x - r, y);
+    ctx.quadraticCurveTo(x, y, x, y - r);
+    ctx.fill();
+  }
+  function draw(t) {
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = "#ffffff";
+    const time = t / 1000;
+    for (const d of dots) {
+      ctx.globalAlpha = .25 + .55 * (0.5 + 0.5 * Math.sin(d.p + time * d.s));
+      ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 6.283); ctx.fill();
+    }
+    for (const s of sparks) spark(s.x, s.y, s.r, .15 + .6 * Math.max(0, Math.sin(s.p + time * s.s)));
+    ctx.globalAlpha = 1;
+    if (!reduce) requestAnimationFrame(draw);
+  }
+  addEventListener("resize", () => { resize(); if (reduce) draw(0); });
+  resize();
+  requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>
