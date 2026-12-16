@@ -6,6 +6,8 @@
 const MAX_MESSAGES = 40;       // 한 번에 받을 수 있는 메시지 수
 const MAX_CHARS = 60000;       // 한 번에 받을 수 있는 전체 글자 수 (남용 방지)
 const MAX_OUTPUT_TOKENS = 4096; // 답장 최대 길이 (생각 과정에 쓰이는 몫까지 포함)
+const FIRST_TIMEOUT_MS = 12000; // 첫 모델이 이 시간 안에 답하지 않으면 다음 모델로 넘어간다
+const LAST_TIMEOUT_MS = 30000;  // 마지막 모델은 조금 더 기다린다
 
 export default {
   async fetch(request, env) {
@@ -21,8 +23,9 @@ export default {
       // 진단용: 각 모델에 "안녕"을 보내 보고 결과와 Google의 오류 문구만 돌려준다. 키는 절대 돌려주지 않는다.
       if (!env.GEMINI_API_KEY) return json({ key: false });
       const out = [];
-      for (const model of modelList(env)) {
-        const r = await callGemini(env, model, [{ role: "user", parts: [{ text: "한 문장으로 인사해 줘." }] }]);
+      const models = modelList(env);
+      for (const model of models) {
+        const r = await callGemini(env, model, [{ role: "user", parts: [{ text: "한 문장으로 인사해 줘." }] }], timeoutFor(models, model));
         out.push({ model, ok: Boolean(r.text), status: r.status || 200, reply: r.text ? r.text.slice(0, 60) : undefined, error: r.detail });
       }
       return json({ key: true, results: out });
@@ -57,7 +60,7 @@ async function handleChat(request, env) {
 
   let lastStatus = 0;
   for (const model of models) {
-    const res = await callGemini(env, model, contents);
+    const res = await callGemini(env, model, contents, timeoutFor(models, model));
     if (res.text) return json({ text: res.text, model });
     lastStatus = res.status;
     if (res.status === 400) break; // 요청 자체가 잘못된 경우는 다른 모델도 같다
@@ -71,10 +74,14 @@ function modelList(env) {
     .filter((m, i, a) => m && a.indexOf(m) === i);
 }
 
+function timeoutFor(models, model) {
+  return model === models[models.length - 1] ? LAST_TIMEOUT_MS : FIRST_TIMEOUT_MS;
+}
+
 // Gemini 호출. 실패 원인별로 한 번씩 다른 방법을 시도한다.
 // 1) 생각(thinking)을 짧게 하도록 요청 → 그 설정을 모델이 모르면(400) 설정 없이 다시
 // 2) 키를 헤더로 보냄 → 인증 오류(401/403)면 주소 뒤 ?key= 로 다시
-async function callGemini(env, model, contents) {
+async function callGemini(env, model, contents, timeoutMs) {
   const base = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
   const key = String(env.GEMINI_API_KEY).trim();
   const tries = [
@@ -94,8 +101,10 @@ async function callGemini(env, model, contents) {
         method: "POST",
         headers: t.viaQuery ? { "Content-Type": "application/json" } : { "Content-Type": "application/json", "x-goog-api-key": key },
         body: JSON.stringify({ contents, generationConfig }),
+        signal: AbortSignal.timeout(timeoutMs),
       });
-    } catch {
+    } catch (e) {
+      if (e && e.name === "TimeoutError") return { status: 504, detail: "timeout" };
       last = { status: 502, detail: "network" };
       continue;
     }
