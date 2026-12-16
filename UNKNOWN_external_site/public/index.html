@@ -574,13 +574,21 @@ function buildInput(key, s, system, history, extra) {
 async function callModel(key, s, extra) {
   const system = (await loadPrompt(key)).split("{호칭}").join(callName(nickname)).split("{닉네임}").join(nickname);
   const msgs = buildInput(key, s, system, s.messages.slice(-30), extra);
-  let res;
-  try {
-    res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: msgs }) });
-  } catch { throw { code: "network" }; }
-  if (res.status === 429) throw { code: "rate_limited" };
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok || !data.text) throw { code: data.error || "error" };
+  const body = JSON.stringify({ messages: msgs });
+  let data = null;
+  // 연결이 끊기거나 서버가 잠깐 실패하면 화면에 오류를 띄우기 전에 한 번 더 시도한다
+  for (let attempt = 0; attempt < 2 && !data; attempt++) {
+    if (attempt) await sleep(1000);
+    let code = "network";
+    try {
+      const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body, signal: AbortSignal.timeout(32000) });
+      const got = await res.json().catch(() => ({}));
+      if (res.ok && got.text) { data = got; break; }
+      code = res.status === 429 ? "rate_limited" : got.error || "error";
+      if (code === "bad_request" || code === "no_api_key" || code === "rate_limited") throw { code, final: true };
+    } catch (e) { if (e && e.final) throw { code: e.code }; }
+    if (attempt === 1) throw { code };
+  }
   store.set("unknown:granted", true);
   return String(data.text);
 }
@@ -907,7 +915,7 @@ input.addEventListener("keydown", (e) => {
 async function modelTurn(extra, opts = {}) {
   // 대기 표시 → Claude 호출 → 답장 표시 → 태그 처리. 성공하면 true
   const pending = renderMessage("model", "신호 수신 중…", "pending");
-  const wait = sleep(opts.fast ? 900 : 2000 + Math.random() * 2000);
+  const wait = sleep(opts.fast ? 600 : 900 + Math.random() * 600);
   const usedPending = session.pendingChapter;
   let parsed = null, error = null;
   try {
@@ -925,7 +933,7 @@ async function modelTurn(extra, opts = {}) {
     return false;
   }
   for (let i = 0; i < parsed.lines.length; i++) {
-    if (i) await sleep(700);
+    if (i) await sleep(500);
     pushMessage("model", parsed.lines[i]);
   }
   if (usedPending && session.pendingChapter === usedPending) delete session.pendingChapter;
