@@ -6,8 +6,6 @@
 const MAX_MESSAGES = 40;       // 한 번에 받을 수 있는 메시지 수
 const MAX_CHARS = 60000;       // 한 번에 받을 수 있는 전체 글자 수 (남용 방지)
 const MAX_OUTPUT_TOKENS = 4096; // 답장 최대 길이 (생각 과정에 쓰이는 몫까지 포함)
-const HEDGE_MS = 3500;         // 이 시간 안에 답이 없으면 기다리던 요청은 그대로 두고 다음 모델에도 동시에 묻는다
-const CALL_TIMEOUT_MS = 20000; // 모델 하나를 기다리는 최대 시간
 
 export default {
   async fetch(request, env) {
@@ -22,11 +20,11 @@ export default {
     if (url.pathname === "/api/test") {
       // 진단용: 각 모델에 "안녕"을 보내 보고 결과와 Google의 오류 문구만 돌려준다. 키는 절대 돌려주지 않는다.
       if (!env.GEMINI_API_KEY) return json({ key: false });
-      const out = await Promise.all(modelList(env).map(async (model) => {
-        const t = Date.now();
+      const out = [];
+      for (const model of modelList(env)) {
         const r = await callGemini(env, model, [{ role: "user", parts: [{ text: "한 문장으로 인사해 줘." }] }]);
-        return { model, ok: Boolean(r.text), ms: Date.now() - t, status: r.status || 200, reply: r.text ? r.text.slice(0, 60) : undefined, error: r.detail };
-      }));
+        out.push({ model, ok: Boolean(r.text), status: r.status || 200, reply: r.text ? r.text.slice(0, 60) : undefined, error: r.detail });
+      }
       return json({ key: true, results: out });
     }
     return env.ASSETS.fetch(request);
@@ -54,57 +52,29 @@ async function handleChat(request, env) {
   }
   if (!contents.length || contents[contents.length - 1].role !== "user") return json({ error: "bad_request" }, 400);
 
-  const res = await firstAnswer(env, modelList(env), contents);
-  if (res.text) return json({ text: res.text, model: res.model });
-  if (res.statuses.every((x) => x === 429)) return json({ error: "rate_limited" }, 429);
-  return json({ error: "upstream", statuses: res.statuses }, 502);
+  // 첫 모델이 막히면(한도 초과, 모델 없음 등) 다음 모델로 한 번 더 시도한다.
+  const models = modelList(env);
+
+  let lastStatus = 0;
+  for (const model of models) {
+    const res = await callGemini(env, model, contents);
+    if (res.text) return json({ text: res.text, model });
+    lastStatus = res.status;
+    if (res.status === 400) break; // 요청 자체가 잘못된 경우는 다른 모델도 같다
+  }
+  if (lastStatus === 429) return json({ error: "rate_limited" }, 429);
+  return json({ error: "upstream", status: lastStatus }, 502);
 }
 
-// 모델 순서: 빠른 모델 → 예비 모델들
 function modelList(env) {
-  const extra = String(env.GEMINI_EXTRA_MODELS || "").split(",").map((m) => m.trim());
-  return [env.GEMINI_MODEL || "gemini-3.5-flash-lite", env.GEMINI_FALLBACK_MODEL || "gemini-3.1-flash-lite", ...extra]
+  return [env.GEMINI_MODEL || "gemini-3.8-flash", env.GEMINI_FALLBACK_MODEL || "gemini-3.5-flash-lite"]
     .filter((m, i, a) => m && a.indexOf(m) === i);
-}
-
-// 첫 모델에 먼저 묻고, 실패하면 즉시 / 늦어지면 HEDGE_MS 뒤에 다음 모델에도 묻는다. 가장 먼저 온 답을 쓴다.
-function firstAnswer(env, models, contents) {
-  return new Promise((resolve) => {
-    const stop = new AbortController();
-    const statuses = [];
-    let next = 0, done = false, timer = null;
-    const finish = (r) => {
-      if (done) return;
-      done = true;
-      clearTimeout(timer);
-      stop.abort();
-      resolve(r);
-    };
-    const start = () => {
-      clearTimeout(timer);
-      if (done || next >= models.length) return;
-      const model = models[next++];
-      if (next < models.length) timer = setTimeout(start, HEDGE_MS);
-      callGemini(env, model, contents, stop.signal)
-        .catch(() => ({ status: 502 }))
-        .then((r) => {
-          if (r.text) return finish({ text: r.text, model });
-          if (done) return;
-          statuses.push(r.status);
-          if (statuses.length === models.length) finish({ statuses });
-          else start();
-        });
-    };
-    start();
-  });
 }
 
 // Gemini 호출. 실패 원인별로 한 번씩 다른 방법을 시도한다.
 // 1) 생각(thinking)을 짧게 하도록 요청 → 그 설정을 모델이 모르면(400) 설정 없이 다시
 // 2) 키를 헤더로 보냄 → 인증 오류(401/403)면 주소 뒤 ?key= 로 다시
-async function callGemini(env, model, contents, stopSignal) {
-  const timeout = AbortSignal.timeout(CALL_TIMEOUT_MS);
-  const signal = stopSignal ? AbortSignal.any([timeout, stopSignal]) : timeout;
+async function callGemini(env, model, contents) {
   const base = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
   const key = String(env.GEMINI_API_KEY).trim();
   const tries = [
@@ -117,17 +87,15 @@ async function callGemini(env, model, contents, stopSignal) {
     if (t.thinking === false && !t.viaQuery && last.status !== 400 && last.status !== 0) continue;
     if (t.viaQuery && last.status !== 401 && last.status !== 403) continue;
     const generationConfig = { temperature: 0.9, maxOutputTokens: MAX_OUTPUT_TOKENS };
-    if (t.thinking) generationConfig.thinkingConfig = { thinkingLevel: model.includes("flash-lite") ? "minimal" : "low" };
+    if (t.thinking) generationConfig.thinkingConfig = { thinkingLevel: "low" };
     let res;
     try {
       res = await fetch(t.viaQuery ? `${base}?key=${encodeURIComponent(key)}` : base, {
         method: "POST",
         headers: t.viaQuery ? { "Content-Type": "application/json" } : { "Content-Type": "application/json", "x-goog-api-key": key },
         body: JSON.stringify({ contents, generationConfig }),
-        signal,
       });
-    } catch (e) {
-      if (signal.aborted) return { status: 504, detail: "timeout" };
+    } catch {
       last = { status: 502, detail: "network" };
       continue;
     }

@@ -1,7 +1,11 @@
+# 저장소 맨 위에 두는 설정 파일.
+# 실제 파일은 UNKNOWN_external_site 폴더 안에 있다.
 name = "unknown-chat"
 main = "UNKNOWN_external_site/src/index.js"
 compatibility_date = "2026-12-01"
 
+# Gemini는 일부 지역(예: 홍콩)에서 오는 요청을 막는다.
+# 한국에서 접속해도 이 서버 코드가 미국 데이터센터 근처에서 돌도록 지정한다.
 [placement]
 region = "gcp:us-central1"
 
@@ -11,6 +15,8 @@ binding = "ASSETS"
 run_worker_first = ["/api/*"]
 
 [vars]
-GEMINI_MODEL = "gemini-3.5-flash-lite"
-GEMINI_FALLBACK_MODEL = "gemini-3.1-flash-lite"
-GEMINI_EXTRA_MODELS = "gemini-3.8-flash"
+GEMINI_MODEL = "gemini-3.8-flash"
+GEMINI_FALLBACK_MODEL = "gemini-3.5-flash-lite"
+
+# API 키는 여기에 쓰지 않는다.
+# Settings > Runtime variables and secrets 에 GEMINI_API_KEY Secret 으로 넣는다.

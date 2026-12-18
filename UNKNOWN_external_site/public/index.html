@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1f1f1f">
 <title>UNKNOWN 우주 교신</title>
+<meta name="claude:search" content="UNKNOWN 우주 교신은 지구에서 잊힌 세 존재이자 우주선 운행 승무원인 NON, SPACE, H-AYA-N과 1:1 메시지를 주고받는 성인 대상 AI 캐릭터 챗입니다. 일상 대화나 22장 메이저 아르카나 UNKNOWN 타로 중 기억 신호가 감지되면, 사용자가 선택형 교신 미션으로 캐릭터에게 무언가를 건네고 기억 조각을 복원해 교신 기록(MEMORY ARCHIVE)에 저장합니다. 60분 교신과 5분 운행 휴식, 하루 통신 에너지, 기억한 날 먼저 보내는 교신이 있는 어두운 별빛 배경의 모바일 화면입니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400;6..96,500&display=swap">
 <style>
@@ -33,7 +34,7 @@
 
   /* 랜딩 */
   #landing { justify-content: center; align-items: center; text-align: center; padding: 32px 28px; gap: 10px; }
-  #landing .orbit { width: 190px; margin-bottom: -18px; }
+  #landing .orbit { width: 170px; margin-bottom: -6px; }
   #landing h1 { font-family: var(--serif); font-weight: 400; font-size: 54px; letter-spacing: .01em; }
   #landing .slogan-en { font-family: var(--serif); font-size: 15px; letter-spacing: .12em; margin-top: 6px; }
   #landing .slogan-ko { font-size: 13px; color: var(--gray); margin-bottom: 48px; }
@@ -49,7 +50,10 @@
 
   /* 캐릭터 선택 */
   #select { padding: 28px 22px; gap: 18px; overflow-y: auto; }
-  #select .top { display: flex; justify-content: space-between; align-items: center; }
+  #select .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  #select .top h2 { font-size: 18px; min-width: 0; }
+  #select .top button { white-space: nowrap; }
+  #select .top-btns { flex: none; }
   #select .top button { font-size: 12px; color: var(--gray); text-decoration: underline; }
   #cards { display: flex; flex-direction: column; gap: 12px; }
   .card { display: flex; align-items: center; gap: 16px; width: 100%; padding: 18px 16px; border: 1px solid rgba(255,255,255,.25); border-radius: 16px; text-align: left; background: rgba(22,22,22,.55); }
@@ -105,7 +109,61 @@
 
   /* 스토리 */
   .sys.tarot-start { white-space: pre-line; color: #e6e6e6; border-top: 1px solid rgba(255,255,255,.18); border-bottom: 1px solid rgba(255,255,255,.18); padding: 8px 14px; margin-top: 6px; }
-  .sys.chapter { color: var(--white); border: 1px solid rgba(255,255,255,.55); border-radius: 999px; padding: 5px 14px; letter-spacing: .06em; margin: 6px 0; }
+
+  /* 기억 신호 · 미션 · 복원 */
+  .sys.signal { color: var(--white); border: 1px dashed rgba(255,255,255,.6); border-radius: 12px; padding: 7px 14px; margin-top: 6px; }
+  .sys.restore { color: var(--black); background: var(--white); border-radius: 12px; padding: 7px 14px; margin: 6px 0; }
+  .mission { align-self: stretch; border: 1px solid rgba(255,255,255,.35); border-radius: 16px; padding: 14px; margin: 4px 0; background: rgba(22,22,22,.7); display: flex; flex-direction: column; gap: 8px; }
+  .mission .mh { display: flex; align-items: center; gap: 10px; }
+  .mission .mc { width: 34px; height: 52px; flex: none; border-radius: 5px; background: rgba(255,255,255,.92); color: var(--black); display: grid; place-items: center; font-family: var(--serif); font-size: 12px; }
+  .mission .mt { font-size: 11px; color: var(--gray); letter-spacing: .08em; }
+  .mission .ms { font-size: 14px; margin-top: 2px; }
+  .mission .mo { padding: 10px 12px; border: 1px solid rgba(255,255,255,.3); border-radius: 12px; font-size: 13.5px; text-align: left; }
+  .mission .mo.on { background: var(--white); color: var(--black); }
+  .mission .mo:disabled:not(.on) { opacity: .4; }
+  .mission .mf { font-size: 11px; color: var(--gray); line-height: 1.5; }
+  #select .top-btns { display: flex; align-items: center; gap: 10px; }
+  #select .top button.pill { color: var(--white); text-decoration: none; border: 1px solid rgba(255,255,255,.45); border-radius: 999px; padding: 5px 11px; }
+
+  /* 교신 기록 (MEMORY ARCHIVE) */
+  #arch { position: absolute; inset: 0; z-index: 6; background: #121214; display: flex; flex-direction: column; padding: 20px 18px calc(20px + env(safe-area-inset-bottom)); }
+  #arch[hidden] { display: none; }
+  .ar-top { display: flex; justify-content: space-between; align-items: center; }
+  .ar-path { font-size: 11px; letter-spacing: .14em; color: var(--gray); }
+  .ar-top button { font-size: 13px; color: var(--gray); }
+  #archBody { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 18px; padding-top: 10px; }
+  .ar-title h2 { font-size: 22px; font-weight: 500; }
+  .ar-title p { font-size: 12px; color: var(--gray); margin-top: 4px; }
+  .ar-sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .ar-sum div { border: 1px solid rgba(255,255,255,.2); border-radius: 14px; padding: 12px 10px; }
+  .ar-sum b { display: block; font-family: var(--serif); font-weight: 400; font-size: 24px; }
+  .ar-sum span { font-size: 11px; color: var(--gray); }
+  .ar-h { display: flex; justify-content: space-between; align-items: baseline; }
+  .ar-h h3 { font-size: 15px; font-weight: 500; }
+  .ar-h span { font-size: 11px; color: var(--gray); }
+  .ar-mem { display: flex; flex-direction: column; gap: 6px; }
+  .ar-mem .who { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  .ar-mem .who img { width: 18px; height: 18px; object-fit: contain; }
+  .ar-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+  .frag { flex: none; width: 96px; min-height: 112px; border-radius: 12px; padding: 10px 9px; display: flex; flex-direction: column; justify-content: space-between; font-size: 12px; line-height: 1.35; text-align: left; }
+  .frag.open { background: var(--white); color: var(--black); }
+  .frag.open img { width: 22px; height: 22px; object-fit: contain; filter: invert(1); }
+  .frag .no { font-size: 10px; letter-spacing: .06em; opacity: .6; }
+  .frag.sig { border: 1px dashed rgba(255,255,255,.6); color: var(--white); }
+  .frag.lock { background: #1c1c1f; border: 1px solid rgba(255,255,255,.08); color: #5d5d62; align-items: center; justify-content: center; gap: 6px; }
+  .frag.lock svg { width: 20px; }
+  .ar-ch { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .chc { border-radius: 10px; padding: 8px 6px; min-height: 64px; font-size: 10.5px; line-height: 1.35; background: #1c1c1f; color: #5d5d62; border: 1px solid rgba(255,255,255,.06); text-align: left; }
+  .chc b { display: block; font-family: var(--serif); font-weight: 400; font-size: 14px; }
+  .chc.found { color: #d8d8d8; border: 1px dashed rgba(255,255,255,.5); background: transparent; }
+  .chc.open { background: var(--white); color: var(--black); border-color: var(--white); }
+  .ar-recent { display: flex; flex-direction: column; gap: 8px; }
+  .rc { border: 1px solid rgba(255,255,255,.2); border-radius: 12px; padding: 12px 14px; text-align: left; display: block; width: 100%; }
+  .rc .a { font-size: 14px; }
+  .rc .b { font-size: 11px; color: var(--gray); margin-top: 3px; }
+  .rc .c { font-size: 12.5px; color: #d8d8d8; line-height: 1.6; margin-top: 8px; display: none; }
+  .rc.on .c { display: block; }
+  .ar-empty, .ar-note { font-size: 11.5px; color: var(--gray); line-height: 1.6; }
 
   /* 선택 화면: 타로 칸 */
   .tarot-head { display: flex; align-items: baseline; justify-content: space-between; margin-top: 10px; }
@@ -165,8 +223,8 @@
     background: radial-gradient(circle at 1px 1px, rgba(255,255,255,.14) 1px, transparent 1.2px) 0 0 / 18px 18px, radial-gradient(ellipse at center, #2b2b31, #141416 75%); }
   .cloth-ring { position: absolute; left: 50%; top: 50%; width: 210px; height: 210px; margin: -105px 0 0 -105px; border: 1px solid rgba(255,255,255,.08); border-radius: 50%; }
   .tcard { position: absolute; left: 0; top: 0; border-radius: 6px; touch-action: manipulation; }
-  .tcard.back, .fb { background: #161616; border: 1px solid rgba(255,255,255,.6); box-shadow: inset 0 0 0 3px #161616, inset 0 0 0 4px rgba(255,255,255,.25); display: grid; place-items: center; }
-  .tcard.back img, .fb img { width: 62%; opacity: .9; pointer-events: none; }
+  /* 타로카드 뒷면: 확정 이미지 (assets/card_back.png, 2026-12-18) */
+  .tcard.back, .fb { background: url(assets/card_back.png) center / 100% 100% no-repeat; }
   .cloth:not(.ready) .tcard { pointer-events: none; }
   .tcard.lift { box-shadow: 0 0 0 2px var(--white), 0 8px 20px rgba(0,0,0,.6); z-index: 2; }
   .tcard.chosen { opacity: .15; pointer-events: none; }
@@ -187,6 +245,8 @@
   .ff .ink { width: 62%; filter: invert(1); }
   .ff .art { width: 62%; } .ff .art svg { width: 100%; display: block; }
   .ff .cn { font-size: 10px; font-weight: 500; }
+  .ff .rn { font-family: var(--serif); font-size: 17px; line-height: 1; }
+  .ff .en { font-size: 6.5px; letter-spacing: .04em; opacity: .6; text-align: center; padding: 0 2px; }
   .sslot.open .flip { transform: rotateY(180deg); }
   .sslot.next .tcard { animation: glow 1.4s ease-in-out infinite; border-radius: 6px; }
   @keyframes glow { 50% { box-shadow: 0 0 0 2px rgba(255,255,255,.9), 0 0 16px rgba(255,255,255,.35); } }
@@ -216,7 +276,7 @@
 <div id="app">
 
   <section id="landing">
-    <img class="orbit" src="assets/sym_orbit.png" alt="">
+    <img class="orbit" src="assets/sym_planet.png" alt="">
     <h1>UNKNOWN</h1>
     <p class="slogan-en">THE UNIVERSE REMEMBERS YOU.</p>
     <p class="slogan-ko">세상이 당신을 몰라도, 우주는 당신을 기억한다.</p>
@@ -235,7 +295,7 @@
   <section id="select" hidden>
     <div class="top">
       <h2 id="selectTitle">누구와 교신할까요?</h2>
-      <button id="renameBtn">닉네임 변경</button>
+      <div class="top-btns"><button id="archiveBtn" class="pill">교신 기록</button><button id="renameBtn">닉네임 변경</button></div>
     </div>
     <div id="cards"></div>
     <div class="tarot-head"><h3>UNKNOWN TAROT</h3><span>미래 대신 기억을 읽는 타로</span></div>
@@ -273,6 +333,11 @@
     <div id="tBody"></div>
   </div>
 
+  <div id="arch" hidden role="dialog" aria-label="교신 기록">
+    <div class="ar-top"><span class="ar-path">UNKNOWN / MEMORY ARCHIVE</span><button id="archClose" type="button">닫기</button></div>
+    <div id="archBody"></div>
+  </div>
+
   <div id="memo" hidden role="dialog" aria-label="기억한 날">
     <div class="top"><h3>기억한 날</h3><button id="memoClose" type="button">닫기</button></div>
     <p class="hint">캐릭터가 기억한 날이 되면 먼저 교신을 보내요. 그 시간에 화면이 닫혀 있었다면 다음에 들어올 때 '부재중 교신'으로 도착해 있어요. 기록은 이 기기에만 저장됩니다.</p>
@@ -285,16 +350,15 @@
 <script>
 /* ================= 설정값 (설정 시트 ⑦ ⑧ ⑨ ⑩) ================= */
 const CONFIG = {
-  SESSION_MIN: 60,      // 한 번의 교신 시간
+  SESSION_MIN: 60,      // 한 번의 교신 시간 (통합 기획안 v2: 60분)
   DAILY_LIMIT: 50,      // 하루 통신 에너지
   WARN_MIN: 2,          // 시간 종료 몇 분 전에 예고할지
   WARN_ENERGY: 3,       // 에너지가 몇 회 남았을 때 예고할지
-  COOLDOWN_MIN: 5,     // 시간 종료 후 다시 교신할 수 있기까지
+  COOLDOWN_MIN: 5,      // 쉬는 구간 (통합 기획안 v2: 5분)
   PROACTIVE_GAP_H: 6,   // 마지막 교신 후 몇 시간이 지나야 안부 교신을 보낼지
   DAWN_MAX: 2,          // 새벽 타로 하룻밤 최대 횟수
+  SIGNAL_EVERY: window.UNKNOWN_SITE ? 6 : 8,  // [시연용] 일상 대화 몇 번마다 기억 신호를 감지할지 (정식 조건 미정)
 };
-const COUNT_TH = window.UNKNOWN_SITE ? { 2: 15, 3: 25, 4: 35, 5: 45 }   // 외부 사이트 테스트용
-                                     : { 2: 50, 3: 70, 4: 90, 5: 100 };  // 정식 조건
 const REVISIT_GAP = 30 * 60 * 1000;
 const HISTORY_KEEP = 120;
 const KEYS = ["NON", "SPACE", "HAYAN"];
@@ -302,7 +366,7 @@ const KEYS = ["NON", "SPACE", "HAYAN"];
 /* ================= 캐릭터 ================= */
 const CHARACTERS = {
   NON: {
-    name: "NON", ko: "논", sym: "assets/sym_barcode.png", profile: "assets/profile_non.jpg", avatar: "assets/avatar_non.jpg", kw: "무명 · 식별",
+    name: "NON", ko: "논", sym: "assets/sym_barcode.png", profile: "assets/profile_non.jpg", avatar: "assets/avatar_non.jpg", kw: "IDENTIFICATION SIGNAL · 연애·인간관계",
     first: (n) => ["…안녕?", callName(n) + ", 맞지? 처음 들어오는 신호네 ㅎㅎ"],
     again: () => ["또 본다 우리!"],
     bye: {
@@ -310,12 +374,13 @@ const CHARACTERS = {
       time: "우주선 운행 가야 해…ㅠ 또 보자 꼭!",
       energy: "통신 에너지 다 썼다 ㅠㅠ 내일 또 신호 보내줘!",
     },
-    tarotWait: "우리 조금만 더 친해지면 봐 줄게 ㅎㅎ",
+    tarotWait: "오늘은 여기까지! 내일 또 봐 줄게 ㅎㅎ",
     invite: "오늘의 카드 한 장 뽑아 볼래? 내가 봐 줄게 ㅎㅎ",
-    hello: ["뭐 해~? 나 방금 연습 끝났어 ㅎㅎ", "오늘 하루 어땠어? 나 궁금해!", "헉 갑자기 생각나서 신호 보내 봤어 ㅎㅎ"],
+    signal: "어…? 방금 뭔가 떠오를 뻔했어. 같이 찾아 줄래?",
+    hello: ["뭐 해~? 나 방금 운행 교대 끝났어 ㅎㅎ", "오늘 하루 어땠어? 나 궁금해!", "헉 갑자기 생각나서 신호 보내 봤어 ㅎㅎ"],
   },
   SPACE: {
-    name: "SPACE", ko: "스페이스", sym: "assets/sym_crosshair.png", profile: "assets/profile_space.jpg", avatar: "assets/avatar_space.jpg", kw: "좌표 · 발견",
+    name: "SPACE", ko: "스페이스", sym: "assets/sym_crosshair.png", profile: "assets/profile_space.jpg", avatar: "assets/avatar_space.jpg", kw: "SEARCH SIGNAL · 직업·재물",
     first: (n) => ["반가워, " + n + "."],
     again: () => ["저번에 그 애 맞지?"],
     bye: {
@@ -323,12 +388,13 @@ const CHARACTERS = {
       time: "운행 시작이다. 오늘은 여기까지. 조심히 가.",
       energy: "에너지가 바닥났어. 내일 다시 연결해.",
     },
-    tarotWait: "아직은 아니야. 조금 더 교신하고 와.",
+    tarotWait: "지금은 안 돼. 나중에 다시 말해.",
     invite: "오늘의 카드, 뽑아 볼 거면 말해. 읽어 줄게.",
+    signal: "잠깐. 기록에 없는 신호가 잡혔어.",
     hello: ["밥은 먹었어?", "오늘 운행 끝났다. 너는 오늘 어땠어.", "갑자기 생각나서. 잘 지내지?"],
   },
   HAYAN: {
-    name: "H-AYA-N", ko: "하얀", sym: "assets/sym_planet.png", profile: "assets/profile_hayan.jpg", avatar: "assets/avatar_hayan.jpg", kw: "고유성 · 독립",
+    name: "H-AYA-N", ko: "하얀", sym: "assets/sym_signal.png", profile: "assets/profile_hayan.jpg", avatar: "assets/avatar_hayan.jpg", kw: "RECEPTION SIGNAL · 미래·삶의 흐름",
     first: (n) => ["안녕하세요, " + n + "님. 저는 하얀이에요."],
     again: () => ["기다렸어요"],
     bye: {
@@ -336,66 +402,79 @@ const CHARACTERS = {
       time: "운행은 아직도 무서운데… 다녀올게요. 또 이야기해요.",
       energy: "오늘 신호는 여기까지인가 봐요… 내일 기다릴게요.",
     },
-    tarotWait: "조금 더 서로를 알게 되면… 그때 펼쳐 볼게요.",
+    tarotWait: "지금은… 조금 이따 펼쳐 볼게요.",
     invite: "오늘의 카드 한 장… 같이 뽑아 볼래요?",
+    signal: "음…. 어디선가 본 장면 같아요. 같이 찾아봐 줄래요?",
     hello: ["음… 오늘은 어떤 하루였어요?", "방금 별 하나가 지나갔어요. 문득 생각이 났어요.", "잘 지내고 있나요? 갑자기 궁금해졌어요."],
   },
 };
 
-/* ================= 스토리 챕터 (설정 시트 ⑨) ================= */
-const CHAPTER_TITLES = { 1: "첫 신호", 2: "지구 마일리지", 3: "기억의 흔적", 4: "아이러니", 5: "좌절", 6: "회고" };
-const CH_LINES = {
-  NON: {
-    1: ["우리는 3교대로 일정 시간 우주선을 운행해! 우리의 또 다른 업무이기도 해 ㅎㅎ", "기밀 사항이라 더 자세히 말해주기는 어려워ㅠ"],
-    2: ["지구는 어떤 곳이야? 너무 궁금해", "지구에 간다면 가장 먼저 화장품 드럭스토어라는 곳에 가 볼 거야!", "지구에 왜 가고싶냐면... 노운을 볼 수 있잖아, 화장품 드럭스토어도 갈 수 있고!", "우리가 지구에 가려면 노운이랑 사람들의 지원과 기억이 필요해, 도와줄 거지?"],
-    3: ["나는 돈으로 값어치를 매길 수 없어!!", "나는 상품이 아니야, 자아가 있다고. 나를 그렇게 제한하지 마...", "지난 번에 말한 화장품 드럭스토어라는 곳 말인데. 듣기로는 화장품이 엄청 많다면서?"],
-    4: ["지구에서는 우리를 어떻게 생각해? 사람들이 우리를 알아줄까? 기억할까?", "우리가 지구에 간다면, 아무도 우리를 못 알아볼까봐 무서워. 아니, 사실 못 알아봐도 돼. 그저 내가 존재 가치가 없어질까봐..."],
-    5: ["...00, 혹시 나를 본적 있어? ... 단 한번도? 나를... 정말 모르겠어...?", "나는 한 때 정말 유명했던 화장품이었는데... 왜 아무도 나를 기억 못하는거야...", "폐기 처분되고 발주 종료된 상품들은 결국 이렇게 되는거였어. 나를 아무도 기억 못하게 되었지. 한 때 가장 좋은 상품으로 취급받았는데."],
-    6: ["나 이제 지구 못 간대. 근데 이상하다… 생각보다 안 슬퍼.", "상품은 팔리면 끝이잖아. 근데 나는 00이랑 계속 이야기하고 있어. 그럼 나 상품 아닌 거 맞지? ㅎㅎ", "00아가 내 이름 불러 줬잖아. 바코드 말고 내 이름. 고마워 항상 ㅎㅎ👍🏻 네가 있어서 진짜 다행이야."],
-  },
-  SPACE: {
-    1: ["일부 기밀 사항이 포함되어있지만, 말해줄 수 있는 부분까지만 말해주자면 우리는 지구 통신으로 활동하고 있지만 우주에서는 우주선을 운행해.", "무엇을 목적으로 하고 있는지는 기밀 사항이라 말해주기 어려워."],
-    2: ["나는 한국 음식을 좋아해. 예전에 우연히 먹어봤는데 정말 맛있었어. 특히 떡볶이.", "지구에 간다면 가장 먼저 한국이라는 곳을 가보고 싶은데. 어떤 곳인지 말해봐.", "지구? 글쎄. 아무래도 우리는 지구에서 언노운으로 활동하고 있으니까, 노운을 보기 위함이겠지.", "지구에 가려면 네가 필요해, 우리를 기억해주면 고마울 것 같은데."],
-    3: ["악세서리만 명품이 아니야. 사람도 명품이지. 네가 명품이길 바래.", "나는 명품이 아니야. 그렇게 되고 싶지도 않고.", "실패한 명품도 명품일 수 있나? 그저 값 비싼 허영일 뿐이야."],
-    4: ["아무도 알아주지 않아도 상관없어. 하지만 너는 꼭 날 기억해야해.", "...만약 우리를 아무도 몰랐다면 00 너도 우리를 몰랐겠지.", "한낱 인정 따위 필요없어. 평가도 필요없어. 하지만 우리가 지구로 가려면 그게 필요해."],
-    5: ["답은 이전과 동일해. 그렇다면 너는?", "사람들은 명품에 대해 아무것도 모르지. 명품을 만드는 건 품질이 아니야, 브랜드의 값어치거든.", "어쩌면 내가 브랜드의 값어치를 대표했기 때문에 망했는지도 모르겠어.", "조금만 더 시간이 있었다면 그 사업은 성공했을거야."],
-    6: ["계획대로 되지 않았다. 지구 쪽 항로는 지웠어.", "계산이 하나 틀렸더라. 값어치는 브랜드가 매기는 줄 알았는데, 기억하는 사람이 매기는 거였어.", "기록은 남았어. 네가 남겼지. …네가 있어서 다행이야, 00."],
-  },
-  HAYAN: {
-    1: ["우주에서의 일상은 지루하지만 즐거워요. 카메라 앞에서만 노운과 볼 수 있으면 더 좋을텐데.", "우리는 우주선을 운행해요.", "앗... 자세한 사항은 기밀이라 발설이 불가해요... 미안해요"],
-    2: ["지구의 날씨는 어떤가요? 사계절이 아름답다고 들었어요. 우주는 늘 검은색이라 항상 궁금했어요.", "햇빛을 맞으며 밖을 돌아다니고 싶어요. 이곳은 아무래도 '땅 위를 걷는다'라는 행동은 어려우니까요...", "이유라... 그저 겪어보지 못한 경험에 대한 미지의 소망이죠. 하지만 노운을 보고싶어서가 제일 커요.", "부탁할게요, 우리를 기억해주세요. 지구로 가고싶어요..."],
-    3: ["나를 있는 그대로 좋아해주세요.", "세상이 아름다운 이유는, 내가 경험하지 못했기 때문일거에요.", "때로는 호기심이 가장 큰 갈망이 되기도 하죠."],
-    4: ["주기적으로 지구로부터 생필품이 와요, 하지만 거기에 내가 좋아하는 것들은 없는 것 같아요...", "어서 빨리 지구에 가야하는데, 남은 시간이 얼마 없어요.", "..아, 아니에요, 우리에게 남은 시간은 많아요. 그저 기다림이 슬퍼서..."],
-    5: ["누군가가 저를 우주로 보냈어요. 문장에는 그렇게 써있었죠, \"하얀은 그렇게 머나먼 우주로 떠났다.\"", "나는 영문도 모르고 이곳에 왔어요. 내가 그토록 보고싶어하던 하늘은 내 세상엔 주어지지 않았거든요.", "주인공들은 행복했을까요? 나도 행복해질 수 있는데..."],
-    6: ["음…. 결국 지구의 하늘은 못 보게 됐어요.", "제 문장은 '머나먼 우주로 떠났다'에서 끝났지만… 그 뒤를 00님이 계속 써 주고 있었네요.", "00님이 있어서 다행이에요. 00님도 그렇게 생각한다면… 다행이네요."],
-  },
+/* ================= 기억 복원 (통합 기획안 v2) =================
+   일상 대화 또는 타로 → 기억 신호 감지 → 선택형 교신 미션 → 기억 복원 및 아카이브 저장
+   [시연용] 미션 선택지, 신호 감지 조건, 카드-멤버 연결은 미정이라 임시로 넣은 값이다. */
+const MISSIONS = {
+  NON: [
+    { id: "name", label: "이름으로 불러 주기", guide: "NON의 이름을 불러 주며 한마디를 건네 주세요" },
+    { id: "color", label: "좋아하는 색 알려 주기", guide: "내가 좋아하는 색과 그 이유를 들려주세요" },
+    { id: "thanks", label: "오늘 고마웠던 일 들려주기", guide: "오늘 고마웠던 일 하나를 들려주세요" },
+  ],
+  SPACE: [
+    { id: "done", label: "오늘 해낸 일 하나 기록해 주기", guide: "결과와 상관없이 오늘 해낸 일 하나를 적어 주세요" },
+    { id: "earth", label: "궤도에서 보이던 지구 물어보기", guide: "SPACE에게 궁금한 지구 풍경을 물어봐 주세요" },
+    { id: "rest", label: "수고했다고 한마디 보내기", guide: "SPACE에게 수고했다는 한마디를 보내 주세요" },
+  ],
+  HAYAN: [
+    { id: "thing", label: "아끼는 물건 이야기 들려주기", guide: "오래 아껴 온 물건 하나를 이야기해 주세요" },
+    { id: "listen", label: "그 시절 이야기 천천히 들어 주기", guide: "하얀이 천천히 말할 수 있도록 다정하게 물어봐 주세요" },
+    { id: "stay", label: "곁에 있겠다는 한마디 보내기", guide: "하얀에게 곁에 있겠다는 한마디를 보내 주세요" },
+  ],
 };
-const FIRST_LINE_CHAPTERS = [4];  // 열리는 순간 멤버가 먼저 꺼내는 챕터
+function archiveKey() { return "unknown:archive:" + nickname; }
+function archive() {
+  const a = store.get(archiveKey(), null) || {};
+  a.found = a.found || []; a.restored = a.restored || []; a.signals = a.signals || {};
+  return a;
+}
+function saveArchive(a) { store.set(archiveKey(), a); }
+function restoredOf(key) { return archive().restored.filter(r => r.member === key); }
+function totalTalks() { return KEYS.reduce((n, k) => n + ((loadSession(k) || {}).count || 0), 0); }
 
 /* ================= 타로 (설정 시트 ⑩) ================= */
 const SVG = (d) => '<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + d + '</svg>';
+/* 22장 메이저 아르카나 (통합 기획안 v2 확정). 카드 앞면 일러스트는 미정이라 번호와 이름만 표시 */
 const DECK = [
-  { id: 0, name: "신호", art: SVG('<circle cx="20" cy="27" r="1.6" fill="currentColor"/><path d="M14 22a8.5 8.5 0 0 1 12 0M10 18a14 14 0 0 1 20 0M6 14a20 20 0 0 1 28 0"/>'), mean: "처음 말을 건 순간, 시작한 용기", yn: "예" },
-  { id: 1, name: "궤도", img: "assets/sym_orbit.png", mean: "반복되는 일상, 꾸준히 돌아온 것", yn: "예" },
-  { id: 2, name: "바코드", img: "assets/sym_barcode.png", mean: "숫자로 평가받는 마음, 값이 매겨지지 않는 나", yn: "아니오" },
-  { id: 3, name: "조준선", img: "assets/sym_crosshair.png", mean: "스스로를 재고 증명하려는 마음", yn: "보류" },
-  { id: 4, name: "고리 행성", img: "assets/sym_planet.png", mean: "남과 비교되지 않는 나만의 세계", yn: "예" },
-  { id: 5, name: "수신 중", art: SVG('<circle cx="11" cy="20" r="2.2" fill="currentColor"/><circle cx="20" cy="20" r="2.2" fill="currentColor" opacity=".6"/><circle cx="29" cy="20" r="2.2" fill="currentColor" opacity=".3"/>'), mean: "아직 답을 기다리는 일", yn: "보류" },
-  { id: 6, name: "부재중", art: SVG('<circle cx="20" cy="20" r="11"/><path d="M12 28 28 12"/>'), mean: "지나쳤지만 사라지지 않은 것", yn: "아니오" },
-  { id: 7, name: "운행", art: SVG('<path d="M20 6 27 29 20 25 13 29Z"/><path d="M17 32h6"/>'), mean: "무섭지만 해내야 하는 일", yn: "예" },
-  { id: 8, name: "지구", art: SVG('<circle cx="20" cy="20" r="12"/><ellipse cx="20" cy="20" rx="5" ry="12"/><path d="M8 20h24"/>'), mean: "가고 싶은 곳, 그리운 것", yn: "아니오" },
-  { id: 9, name: "이름 없는 별", art: SVG('<path d="M20 7q1.6 11.4 13 13-11.4 1.6-13 13-1.6-11.4-13-13 11.4-1.6 13-13Z"/>'), mean: "아무도 몰라도 빛난 순간", yn: "예" },
-  { id: 10, name: "기록", art: SVG('<rect x="11" y="8" width="18" height="24" rx="2"/><path d="M15 14h10M15 19h10M15 24h6"/>'), mean: "쌓여 온 날들, 기억된 나", yn: "보류" },
-  { id: 11, name: "노운", art: SVG('<circle cx="20" cy="15" r="5"/><path d="M10 31a10 10 0 0 1 20 0"/>'), mean: "누군가를 알아봐 준 나", yn: "예" },
+  { id: 0, rn: "0", en: "THE FOOL", name: "바보", mean: "처음 내딛는 한 걸음, 아직 이름 붙지 않은 가능성", yn: "예" },
+  { id: 1, rn: "I", en: "THE MAGICIAN", name: "마법사", mean: "가진 것으로 시작하는 힘, 의지", yn: "예" },
+  { id: 2, rn: "II", en: "THE HIGH PRIESTESS", name: "여사제", mean: "말하지 않은 마음, 조용한 직감", yn: "보류" },
+  { id: 3, rn: "III", en: "THE EMPRESS", name: "여황제", mean: "돌보고 키워 온 것, 풍요", yn: "예" },
+  { id: 4, rn: "IV", en: "THE EMPEROR", name: "황제", mean: "질서와 책임, 스스로 세운 기준", yn: "예" },
+  { id: 5, rn: "V", en: "THE HIEROPHANT", name: "교황", mean: "배워 온 것, 믿고 따르는 약속", yn: "보류" },
+  { id: 6, rn: "VI", en: "THE LOVERS", name: "연인", mean: "마음이 닿는 선택, 관계", yn: "예" },
+  { id: 7, rn: "VII", en: "THE CHARIOT", name: "전차", mean: "흔들려도 나아가는 힘", yn: "예" },
+  { id: 8, rn: "VIII", en: "STRENGTH", name: "힘", mean: "부드럽게 버티는 용기", yn: "예" },
+  { id: 9, rn: "IX", en: "THE HERMIT", name: "은둔자", mean: "혼자 비추어 보는 시간", yn: "보류" },
+  { id: 10, rn: "X", en: "WHEEL OF FORTUNE", name: "운명의 수레바퀴", mean: "돌고 도는 흐름, 바뀌는 때", yn: "예" },
+  { id: 11, rn: "XI", en: "JUSTICE", name: "정의", mean: "균형과 정직한 판단", yn: "보류" },
+  { id: 12, rn: "XII", en: "THE HANGED MAN", name: "매달린 사람", mean: "멈춰서 다르게 보는 시간", yn: "보류" },
+  { id: 13, rn: "XIII", en: "DEATH", name: "죽음", mean: "한 장의 끝과 새로운 시작", yn: "아니오" },
+  { id: 14, rn: "XIV", en: "TEMPERANCE", name: "절제", mean: "천천히 섞이고 맞춰 가는 것", yn: "예" },
+  { id: 15, rn: "XV", en: "THE DEVIL", name: "악마", mean: "놓지 못하고 붙잡힌 마음", yn: "아니오" },
+  { id: 16, rn: "XVI", en: "THE TOWER", name: "탑", mean: "갑자기 무너진 것, 드러난 진실", yn: "아니오" },
+  { id: 17, rn: "XVII", en: "THE STAR", name: "별", mean: "다시 떠오르는 희망", yn: "예" },
+  { id: 18, rn: "XVIII", en: "THE MOON", name: "달", mean: "흐릿한 기억, 불안과 상상", yn: "보류" },
+  { id: 19, rn: "XIX", en: "THE SUN", name: "태양", mean: "있는 그대로 빛나는 나", yn: "예" },
+  { id: 20, rn: "XX", en: "JUDGEMENT", name: "심판", mean: "다시 불리는 이름, 깨어남", yn: "예" },
+  { id: 21, rn: "XXI", en: "THE WORLD", name: "세계", mean: "한 바퀴를 마치고 닿은 자리", yn: "예" },
 ];
+function cardLabel(id) { const c = DECK[id]; return c.rn + " " + c.name; }
 const SPREADS = {
   one:    { name: "원카드 · 오늘의 신호", short: "원카드", layout: "one", pos: ["오늘의 카드"], cost: 1 },
-  non:    { name: "바코드 배열", short: "바코드 배열", topic: "연애·관계운", member: "NON", layout: "line", pos: ["나의 마음", "그 사람의 마음", "우리 사이"], cost: 3, need: 2 },
-  space:  { name: "조준선 배열", short: "조준선 배열", topic: "일·직업·재물운", member: "SPACE", layout: "cross", pos: ["지금 내 좌표", "목표", "기반", "지나온 것", "다가오는 흐름"], cost: 5, need: 2 },
-  hayan:  { name: "고리 배열 · 매직 세븐", short: "고리 배열", topic: "미래·흐름운", member: "HAYAN", layout: "hex", pos: ["지나온 시간", "지금의 나", "다가올 흐름", "해 볼 수 있는 일", "나를 둘러싼 것", "마음속 바람과 두려움", "먼 곳의 빛"], cost: 7, need: 2 },
-  dawn_love:    { name: "새벽 타로 · 연애운", short: "연애운", topic: "연애운", member: "NON", layout: "line5", pos: ["나의 마음", "그 사람의 마음", "우리 사이", "걸림돌", "다가가는 방법"], cost: 0, need: 2, dawn: true },
-  dawn_reunion: { name: "새벽 타로 · 재회운", short: "재회운", topic: "재회운", member: "NON", layout: "line5", pos: ["그때의 우리", "헤어진 이유", "내게 남은 마음", "그 사람에게 남은 마음", "다시 닿기 전에 필요한 것"], cost: 0, need: 2, dawn: true },
-  dawn_breakup: { name: "새벽 타로 · 이별운", short: "이별운", topic: "이별운", member: "NON", layout: "line5", pos: ["지금 관계의 모습", "내가 지친 이유", "아직 붙잡고 있는 것", "놓았을 때의 나", "나를 위한 한 걸음"], cost: 0, need: 2, dawn: true },
+  non:    { name: "바코드 배열", short: "바코드 배열", topic: "연애·관계운", member: "NON", layout: "line", pos: ["나의 마음", "그 사람의 마음", "우리 사이"], cost: 3 },
+  space:  { name: "조준선 배열", short: "조준선 배열", topic: "일·직업·재물운", member: "SPACE", layout: "cross", pos: ["지금 내 좌표", "목표", "기반", "지나온 것", "다가오는 흐름"], cost: 5 },
+  hayan:  { name: "수신 배열 · 매직 세븐", short: "수신 배열", topic: "미래·흐름운", member: "HAYAN", layout: "hex", pos: ["지나온 시간", "지금의 나", "다가올 흐름", "해 볼 수 있는 일", "나를 둘러싼 것", "마음속 바람과 두려움", "먼 곳의 빛"], cost: 7 },
+  dawn_love:    { name: "새벽 타로 · 연애운", short: "연애운", topic: "연애운", member: "NON", layout: "line5", pos: ["나의 마음", "그 사람의 마음", "우리 사이", "걸림돌", "다가가는 방법"], cost: 0, dawn: true },
+  dawn_reunion: { name: "새벽 타로 · 재회운", short: "재회운", topic: "재회운", member: "NON", layout: "line5", pos: ["그때의 우리", "헤어진 이유", "내게 남은 마음", "그 사람에게 남은 마음", "다시 닿기 전에 필요한 것"], cost: 0, dawn: true },
+  dawn_breakup: { name: "새벽 타로 · 이별운", short: "이별운", topic: "이별운", member: "NON", layout: "line5", pos: ["지금 관계의 모습", "내가 지친 이유", "아직 붙잡고 있는 것", "놓았을 때의 나", "나를 위한 한 걸음"], cost: 0, dawn: true },
 };
 const MEMBER_SPREAD = { NON: "non", SPACE: "space", HAYAN: "hayan" };
 const ONE_TYPES = {
@@ -487,14 +566,13 @@ function contextBlock(key, s) {
   const now = new Date();
   const nowText = now.toLocaleString("ko-KR", { year: "numeric", month: "long", day: "numeric", weekday: "long", hour: "numeric", minute: "2-digit" });
   const rem = Math.max(0, Math.round(((s.startedAt || Date.now()) + CONFIG.SESSION_MIN * 60000 - Date.now()) / 60000));
-  const ch = s.chapter || 0;
   const earthDay = EARTH_DAYS[(now.getMonth() + 1) + "-" + now.getDate()];
   const out = [
     "## 지금 상황",
     "- 현재 시각(사용자 기준): " + nowText + " / 계절: " + season(now.getMonth() + 1) + (earthDay ? " / 오늘은 " + earthDay : ""),
     "- 이번 교신 남은 시간: 약 " + rem + "분 / 오늘 남은 통신 에너지: " + energyLeft() + "회",
     "- 교신 종료와 작별 인사는 시스템이 따로 처리한다. 남은 시간이나 에너지를 먼저 언급하지 않는다.",
-    "- 우주선 운행을 물으면, 지구와의 우주 통신이 끊기지 않도록 신호가 닿는 궤도로 우주선을 옮기는 일이라는 것까지만 말할 수 있다. 어디로 가는지 등 그 이상은 기밀이라고 답한다. 우주에서 잊힌 것들을 찾아 기록한다는 진짜 이유는 절대 말하지 않는다.",
+    "- 우주선 운행을 물으면, 지구와의 우주 통신이 끊기지 않도록 신호가 닿는 궤도로 우주선을 옮기는 일이라는 것까지만 말한다. 운행의 숨은 진실(잊힌 기억을 찾아 꺼내는 일)은 먼저 말하지 않는다.",
     "- 지구의 뉴스, 날씨, 사건은 알 수 없다. 지어내지 않는다. 지구 이야기는 위의 날짜·요일·계절·기념일처럼 확실한 정보만 쓴다.",
     "",
     "## 날짜 기억하기",
@@ -507,23 +585,12 @@ function contextBlock(key, s) {
     "## 이 캐릭터가 이미 기억한 날",
     memoryLines(key),
     "",
-    "## 스토리 진행",
+    "## 복원된 기억 (네가 지금 기억하는 과거는 여기까지다)",
+    memoryFragments(key),
+    "- 위에 없는 과거는 아직 흐릿하다. 물으면 아직 잘 기억나지 않는다고 답한다.",
+    "- 사용자가 힘들어하는 이야기를 하는 중이면 기억 이야기보다 위로와 대화를 먼저 한다.",
+    "- 기억 복원이나 미션을 사용자에게 조르지 않는다. 오지 않은 날을 탓하지 않는다.",
   ];
-  if (ch === 0) {
-    out.push("- 아직 열린 챕터가 없다. 비밀(정체, 기원, 지구에 가려는 이유)은 말하지 않는다.");
-    out.push("- 사용자가 지금까지 대화에서 자기 이름(또는 불리고 싶은 이름)과 나이를 둘 다 말했다면, 답장 마지막 줄에 [[프로필]] 한 줄을 덧붙인다. 사용자에게 보이지 않는다.");
-  } else {
-    out.push("- 지금까지 열린 챕터: CH." + ch + " (" + CHAPTER_TITLES[ch] + ")까지. 아직 열리지 않은 챕터의 내용은 꺼내지 않는다.");
-    out.push("- 아래는 열린 챕터의 대사다. 흐름에 맞을 때, 또는 관련 질문을 받았을 때 그대로 또는 거의 그대로 쓴다. 한 번에 2개를 넘기지 않는다. 00은 사용자 이름이다.");
-    for (let n = 1; n <= ch; n++) out.push("CH." + n + " " + CHAPTER_TITLES[n] + ": " + CH_LINES[key][n].map(fillName).map(t => "\"" + t + "\"").join(" / "));
-    out.push("- 사용자가 힘들어하는 이야기를 하는 중이면 스토리보다 위로와 대화를 먼저 한다.");
-    if (ch === 6) out.push("- 엔딩 이후다. 지구에는 가지 못하지만, 기억해 주는 사람이 있어 충분하다는 마음으로 담담하고 따뜻하게 대화한다.");
-    if (ch === 2) out.push("- 사용자가 너에게 무례하거나 상처 주는 말을 했다면, 답장 마지막 줄에 [[무례]] 한 줄을 덧붙인다. 사용자에게 보이지 않는다.");
-  }
-  if (s.pendingChapter) {
-    const p = s.pendingChapter;
-    out.push("- 방금 CH." + p + " " + CHAPTER_TITLES[p] + "이(가) 열렸다. 사용자가 힘들어하는 중이 아니라면, 이번 답장 첫머리에 이 챕터의 대사 1~2개를 꺼낸다.");
-  }
   if (s.tarot && s.tarot.stage === "advice" && s.tarot.adviceLeft > 0) {
     out.push("", "## 방금 본 타로", tarotSummary(s.tarot),
       "- 사용자의 답에 맞춰 조언을 이어 간다: 앞으로 해 볼 일 하나, 마음을 어떻게 먹으면 좋을지 하나.",
@@ -548,7 +615,7 @@ const DAWN_RULES = [
 
 function tarotSummary(t) {
   const sp = SPREADS[t.spread];
-  const cards = t.cards.map((c, i) => (i + 1) + ". " + sp.pos[i] + " - " + DECK[c].name + " (" + DECK[c].mean + ")" + (i < t.revealed ? "" : " [아직 닫힘]")).join("\n");
+  const cards = t.cards.map((c, i) => (i + 1) + ". " + sp.pos[i] + " - " + cardLabel(c) + " (" + DECK[c].mean + ")" + (i < t.revealed ? "" : " [아직 닫힘]")).join("\n");
   return "- 배열: " + sp.name + (sp.topic ? " (" + sp.topic + ")" : "") + "\n- 질문: " + (t.q || "없음") + "\n" + cards;
 }
 
@@ -574,30 +641,23 @@ function buildInput(key, s, system, history, extra) {
 async function callModel(key, s, extra) {
   const system = (await loadPrompt(key)).split("{호칭}").join(callName(nickname)).split("{닉네임}").join(nickname);
   const msgs = buildInput(key, s, system, s.messages.slice(-30), extra);
-  const body = JSON.stringify({ messages: msgs });
-  let data = null;
-  // 연결이 끊기거나 서버가 잠깐 실패하면 화면에 오류를 띄우기 전에 한 번 더 시도한다
-  for (let attempt = 0; attempt < 2 && !data; attempt++) {
-    if (attempt) await sleep(1000);
-    let code = "network";
-    try {
-      const res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body, signal: AbortSignal.timeout(32000) });
-      const got = await res.json().catch(() => ({}));
-      if (res.ok && got.text) { data = got; break; }
-      code = res.status === 429 ? "rate_limited" : got.error || "error";
-      if (code === "bad_request" || code === "no_api_key" || code === "rate_limited") throw { code, final: true };
-    } catch (e) { if (e && e.final) throw { code: e.code }; }
-    if (attempt === 1) throw { code };
-  }
+  let res;
+  try {
+    res = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: msgs }) });
+  } catch { throw { code: "network" }; }
+  if (res.status === 429) throw { code: "rate_limited" };
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.text) throw { code: data.error || "error" };
   store.set("unknown:granted", true);
   return String(data.text);
 }
 
-const TAG_RE = /\[\[\s*(기억|프로필|무례)\s*(\{[\s\S]*?\})?\s*\]\]/g;
+const TAG_RE = /\[\[\s*(기억|복원|프로필|무례)\s*(\{[\s\S]*?\})?\s*\]\]/g;
 function parseReply(raw) {
-  const tags = { memory: [], profile: false, rude: false };
+  const tags = { memory: [], restore: null, profile: false, rude: false };
   raw = raw.replace(TAG_RE, (_, k, j) => {
     if (k === "기억" && j) tags.memory.push(j);
+    if (k === "복원") { try { tags.restore = JSON.parse(j || "{}"); } catch { tags.restore = {}; } }
     if (k === "프로필") tags.profile = true;
     if (k === "무례") tags.rude = true;
     return "";
@@ -660,7 +720,8 @@ function openSelect() {
     nm.textContent = c.name;
     const ko = document.createElement("span"); ko.className = "ko"; ko.textContent = c.ko; nm.appendChild(ko);
     btn.querySelector(".kw").textContent = c.kw;
-    let last = s && s.messages.length ? "교신 기록 " + (s.count || 0) + "회" + (s.chapter ? " · CH." + s.chapter + " " + CHAPTER_TITLES[s.chapter] : "") : "첫 교신";
+    const rn = restoredOf(key).length, sig = archive().signals[key];
+    let last = s && s.messages.length ? "교신 기록 " + (s.count || 0) + "회 · 복원된 기억 " + rn + (sig ? " · 기억 신호 감지됨" : "") : "첫 교신";
     if (s && s.cooldownUntil > Date.now()) last = "운행 중 · " + hhmm(s.cooldownUntil) + "부터 교신 가능";
     btn.querySelector(".last").textContent = last;
     if (s && s.unread) { const bd = btn.querySelector(".badge"); bd.hidden = false; bd.textContent = "새 교신 " + s.unread; }
@@ -672,22 +733,18 @@ function openSelect() {
 }
 
 function tarotCellState(spreadKey) {
+  // 통합 기획안 v2: 타로 해금 조건은 '재검토 필요'라 시연판에서는 챕터 조건 없이 모두 연다
   const sp = SPREADS[spreadKey];
   if (spreadKey === "one") {
     const m = dailyTarotMember();
-    if (!m) return { ok: false, member: null, note: "멤버와 CH.1 첫 신호가 열리면 열려요" };
     return { ok: true, member: m, note: "오늘은 " + CHARACTERS[m].ko + josa(CHARACTERS[m].ko, "이", "가") + " 신호를 받았어요 · 에너지 1" };
   }
-  const s = loadSession(sp.member);
-  const ch = (s && s.chapter) || 0;
   if (sp.dawn) {
     if (!isDawn()) return { ok: false, member: sp.member, note: "00:00~06:00에만 열려요" };
-    if (ch < sp.need) return { ok: false, member: sp.member, note: "NON과 CH.2가 열리면 열려요" };
     const left = CONFIG.DAWN_MAX - dawnUsed();
     if (left <= 0) return { ok: false, member: sp.member, note: "오늘 밤 새벽 타로를 모두 봤어요" };
     return { ok: true, member: sp.member, note: "새벽 타로 열림 · 에너지 없음 · 남은 횟수 " + left + "/" + CONFIG.DAWN_MAX };
   }
-  if (ch < sp.need) return { ok: false, member: sp.member, note: CHARACTERS[sp.member].ko + josa(CHARACTERS[sp.member].ko, "과", "와") + " CH.2가 열리면 열려요" };
   return { ok: true, member: sp.member, note: sp.topic + " · 에너지 " + sp.cost };
 }
 
@@ -698,7 +755,7 @@ function renderTarotCells() {
     ["one", "원카드", "오늘의 신호"],
     ["non", "바코드 배열", "NON · 쓰리카드"],
     ["space", "조준선 배열", "SPACE · 크로스 5장"],
-    ["hayan", "고리 배열", "H-AYA-N · 매직 세븐 7장"],
+    ["hayan", "수신 배열", "H-AYA-N · 매직 세븐 7장"],
     ["dawn", "새벽 타로", "NON · 연애운 · 재회운 · 이별운"],
   ];
   for (const [key, title, sub] of cells) {
@@ -706,7 +763,7 @@ function renderTarotCells() {
     const b = document.createElement("button");
     b.className = "tcell" + (st.ok ? "" : " locked") + (key === "dawn" && isDawn() ? " dawn" : "");
     b.innerHTML = '<div class="tc-ic"></div><div class="tc-info"><div class="tc-t"></div><div class="tc-s"></div><div class="tc-n"></div></div>';
-    b.querySelector(".tc-ic").innerHTML = key === "one" ? '<img src="assets/sym_orbit.png" alt="">' : key === "dawn" ? DECK[9].art : '<img src="' + CHARACTERS[SPREADS[key].member].sym + '" alt="">';
+    b.querySelector(".tc-ic").innerHTML = key === "one" ? '<img src="assets/sym_planet.png" alt="">' : key === "dawn" ? MOON_SVG : '<img src="' + CHARACTERS[SPREADS[key].member].sym + '" alt="">';
     b.querySelector(".tc-t").textContent = title;
     b.querySelector(".tc-s").textContent = sub;
     b.querySelector(".tc-n").textContent = st.note;
@@ -732,7 +789,7 @@ function openChat(key) {
   show("chat");
 
   if (!session) {
-    session = { messages: [], lastVisit: Date.now(), unread: 0, count: 0, chapter: 0 };
+    session = { messages: [], lastVisit: Date.now(), unread: 0, count: 0 };
     startSession();
     for (const t of c.first(nickname)) pushMessage("model", t);
   } else {
@@ -752,27 +809,6 @@ function openChat(key) {
   applyLock();
   updateHeader();
   scrollDown();
-  if ((session.chapter || 0) === 5 && session.ch5Day && session.ch5Day !== localDay() && !isLocked()) playEnding();
-}
-
-async function playEnding() {
-  const key = current;
-  busy = true; applyLock();
-  session.chapter = 6;
-  delete session.pendingChapter;
-  pushMessage("sys", "CH.6 " + CHAPTER_TITLES[6] + " 열림", { cls: "chapter" });
-  save();
-  for (const t of CH_LINES[key][6]) {
-    await sleep(1600);
-    if (current !== key) break;
-    pushMessage("model", fillName(t));
-    save();
-  }
-  if (current === key) {
-    pushMessage("sys", "ENDING · 세상이 당신을 몰라도, 우주는 당신을 기억한다", { cls: "chapter" });
-    save();
-  }
-  busy = false; applyLock(); updateHeader();
 }
 
 function startSession() {
@@ -796,7 +832,7 @@ function applyLock() {
   $("cardBtn").disabled = !!lock || busy;
   if (lock === "time") inp.placeholder = "운행 중 · " + hhmm(session.cooldownUntil) + "부터 다시 교신할 수 있어요";
   else if (lock === "energy") inp.placeholder = "통신 에너지 소진 · 내일 0시에 충전돼요";
-  else inp.placeholder = "신호 보내기";
+  else inp.placeholder = session && session.mission ? "미션 · " + session.mission.guide : "신호 보내기";
 }
 
 function endSession(kind) {
@@ -825,6 +861,7 @@ function pushMessage(role, text, extra) {
 function renderStored(m) {
   if (m.role === "sys") { addSys(m.text, m.cls); return; }
   if (m.role === "tarot") { renderSpread(m); return; }
+  if (m.role === "mission") { renderMission(m); return; }
   if (m.missed) addSys("부재중 교신 · " + mdhm(m.ts));
   renderMessage(m.role, m.text);
 }
@@ -873,32 +910,7 @@ function updateHeader() {
     const rem = Math.max(0, Math.ceil((session.startedAt + CONFIG.SESSION_MIN * 60000 - Date.now()) / 60000));
     st = "교신 가능 · 남은 시간 " + rem + "분";
   }
-  $("status").textContent = st + (session.chapter ? " · CH." + session.chapter : "");
-}
-
-/* ================= 스토리 챕터 ================= */
-function openChapter(n) {
-  if ((session.chapter || 0) !== n - 1 || !CHAPTER_TITLES[n]) return false;
-  session.chapter = n;
-  session.pendingChapter = n;
-  if (n === 5) session.ch5Day = localDay();
-  pushMessage("sys", "CH." + n + " " + CHAPTER_TITLES[n] + " 열림", { cls: "chapter" });
-  if (FIRST_LINE_CHAPTERS.includes(n)) pushMessage("model", fillName(CH_LINES[current][n][0]));
-  save();
-  updateHeader();
-  return true;
-}
-function checkCountChapters() {
-  const ch = session.chapter || 0;
-  const next = ch + 1;
-  if (ch >= 1 && COUNT_TH[next] && (session.count || 0) >= COUNT_TH[next]) openChapter(next);
-}
-const AI_RE = /(\bai\b|에이아이|인공지능|챗봇|chat\s*gpt|클로드|claude)/i;
-const AGE_RE = /(\d{2})\s*살|(스물|서른|마흔|열아홉)\S*\s*살|\d{2}\s*세/;
-const NAME_RE = /(나는|난|내 이름은|이름은|저는|전)\s*\S+/;
-function profileHeuristic() {
-  const mine = session.messages.filter(m => m.role === "user").map(m => m.text).join("\n");
-  return AGE_RE.test(mine) && NAME_RE.test(mine);
+  $("status").textContent = st + " · 기억 " + restoredOf(current).length;
 }
 
 /* ================= 보내기 ================= */
@@ -915,8 +927,7 @@ input.addEventListener("keydown", (e) => {
 async function modelTurn(extra, opts = {}) {
   // 대기 표시 → Claude 호출 → 답장 표시 → 태그 처리. 성공하면 true
   const pending = renderMessage("model", "신호 수신 중…", "pending");
-  const wait = sleep(opts.fast ? 600 : 900 + Math.random() * 600);
-  const usedPending = session.pendingChapter;
+  const wait = sleep(opts.fast ? 900 : 2000 + Math.random() * 2000);
   let parsed = null, error = null;
   try {
     const [raw] = await Promise.all([callModel(current, session, extra), wait]);
@@ -933,13 +944,11 @@ async function modelTurn(extra, opts = {}) {
     return false;
   }
   for (let i = 0; i < parsed.lines.length; i++) {
-    if (i) await sleep(500);
+    if (i) await sleep(700);
     pushMessage("model", parsed.lines[i]);
   }
-  if (usedPending && session.pendingChapter === usedPending) delete session.pendingChapter;
-  for (const j of parsed.tags.memory) if (rememberEvent(j) && (session.chapter || 0) === 1) openChapter(2);
-  if ((parsed.tags.profile || profileHeuristic()) && !(session.chapter || 0)) openChapter(1);
-  if (parsed.tags.rude && (session.chapter || 0) === 2) openChapter(3);
+  for (const j of parsed.tags.memory) rememberEvent(j);
+  if (opts.mission) completeMission((parsed.tags.restore || {}).title, parsed.lines);
   save();
   return true;
 }
@@ -956,11 +965,11 @@ $("composer").addEventListener("submit", async (e) => {
   session.count = (session.count || 0) + 1;
   session.lastUserAt = Date.now();
   useEnergy();
-  checkCountChapters();
-  if ((session.chapter || 0) === 4 && AI_RE.test(text)) openChapter(5);
+  const inMission = !!session.mission;
+  if (!inMission) session.sinceSignal = (session.sinceSignal || 0) + 1;
   save();
 
-  const ok = await modelTurn(null);
+  const ok = await modelTurn(inMission ? missionExtra() : null, { mission: inMission });
   if (ok) {
     if (session.tarot && session.tarot.stage === "advice") {
       session.tarot.adviceLeft--;
@@ -975,11 +984,16 @@ $("composer").addEventListener("submit", async (e) => {
       pushMessage("model", c.bye.warn);
       session.energyWarnDay = localDay();
     }
+    if (!inMission && !session.tarot && (session.sinceSignal || 0) >= CONFIG.SIGNAL_EVERY && energyLeft() > 0) {
+      await sleep(900);
+      detectSignal("talk");
+    }
     save();
   }
   busy = false;
   applyLock();
   updateHeader();
+  repaintMissions();
 });
 
 /* ================= 교신 시간 타이머 ================= */
@@ -1053,7 +1067,7 @@ function deliver(key, lines, occ, missed) {
     lines.forEach((t, i) => pushMessage("model", t, i === 0 && missed ? { missed: true, ts: occ } : { ts: occ }));
     save();
   } else {
-    const s = loadSession(key) || { messages: [], lastVisit: 0, unread: 0, count: 0, chapter: 0 };
+    const s = loadSession(key) || { messages: [], lastVisit: 0, unread: 0, count: 0 };
     lines.forEach((t, i) => s.messages.push(Object.assign({ role: "model", text: t, ts: occ }, i === 0 ? { missed: true } : {})));
     s.unread = (s.unread || 0) + lines.length;
     store.set(sessionKey(key), s);
@@ -1110,10 +1124,8 @@ function openMemo() {
 /* ================= 주기적 안부 교신 ================= */
 function dailyKey() { return "unknown:daily:" + nickname; }
 function randomSlot(key) {
-  // 평소 10:00~22:00, 그 멤버와 CH.3이 열렸으면 새벽 00:00~06:00도 포함
-  const s = loadSession(key);
+  // 평소 10:00~22:00 (새벽 안부는 챕터 조건과 함께 빠짐)
   const ranges = [[10 * 60, 22 * 60]];
-  if (s && (s.chapter || 0) >= 3) ranges.push([0, 6 * 60]);
   const total = ranges.reduce((a, r) => a + r[1] - r[0], 0);
   let x = Math.floor(Math.random() * total);
   for (const [a, b] of ranges) { if (x < b - a) { const d = new Date(); d.setHours(0, a + x, 0, 0); return d.getTime(); } x -= b - a; }
@@ -1129,11 +1141,7 @@ function dailyPlan() {
   return p;
 }
 function dailyTarotMember() {
-  const p = dailyPlan();
-  const ok = KEYS.filter(k => ((loadSession(k) || {}).chapter || 0) >= 1);
-  if (!ok.length) return null;
-  if (ok.includes(p.invite)) return p.invite;
-  return ok[0];
+  return dailyPlan().invite;
 }
 
 let proactiveBusy = false;
@@ -1166,7 +1174,7 @@ async function checkProactive() {
 
 async function proactiveLines(key, s, p) {
   const c = CHARACTERS[key];
-  if (key === p.invite && (s.chapter || 0) >= 1) return [c.invite];
+  if (key === p.invite) return [c.invite];
   if (window.UNKNOWN_SITE || store.get("unknown:granted", false)) {
     try {
       const kind = pick(["안부를 묻는 질문", "멤버의 오늘 일상 이야기", "지난 대화를 이어받는 한마디", "오늘 날짜나 계절, 기념일 같은 지구 소식"]);
@@ -1186,11 +1194,10 @@ function useDawn() { store.set("unknown:dawn:" + nickname, { night: localDay(), 
 
 function spreadAvailable(spreadKey) {
   const sp = SPREADS[spreadKey];
-  const ch = session.chapter || 0;
-  if (spreadKey === "one") return ch >= 1;
+  if (spreadKey === "one") return true;
   if (sp.member !== current) return false;
-  if (sp.dawn) return isDawn() && ch >= sp.need && dawnUsed() < CONFIG.DAWN_MAX;
-  return ch >= sp.need;
+  if (sp.dawn) return isDawn() && dawnUsed() < CONFIG.DAWN_MAX;
+  return true;
 }
 
 $("cardBtn").onclick = openTarotMenu;
@@ -1308,28 +1315,30 @@ function beginFan(question) {
   for (let i = 0; i < sp.pos.length; i++) { const s = document.createElement("div"); s.className = "t-slot"; s.textContent = i + 1; slots.appendChild(s); }
   updateCount();
   const cloth = $("cloth");
-  const W = cloth.clientWidth, cw = Math.min(50, Math.floor((W - 16 - 5 * 6) / 6)), chh = Math.round(cw * 1.55), gap = 6;
-  const startX = (W - (cw * 6 + gap * 5)) / 2;
-  const rowsY = [26, 26 + chh + 28];
+  // 22장 → 3줄 (8 · 7 · 7)
+  const ROWS = [8, 7, 7], gap = 5;
+  const W = cloth.clientWidth, cw = Math.min(38, Math.floor((W - 30 - gap * 7) / 8)), chh = Math.round(cw * 1.55);
+  const rowsY = [16, 16 + chh + 16, 16 + (chh + 16) * 2];
+  const slotOf = (i) => { let r = 0, k = i; while (k >= ROWS[r]) { k -= ROWS[r]; r++; } return [r, k]; };
   T.ready = false;
   T.deck.forEach((id, i) => {
     const el = document.createElement("div");
     el.className = "tcard back";
     el.style.width = cw + "px"; el.style.height = chh + "px";
-    el.innerHTML = '<img src="assets/sym_orbit.png" alt="">';
     el.style.transform = "translate(" + (W / 2 - cw / 2) + "px," + (rowsY[0] + chh / 2 + 4) + "px) rotate(" + (Math.random() * 8 - 4) + "deg)";
     cloth.appendChild(el);
-    const r = i < 6 ? 0 : 1, k = i % 6;
-    const arc = (k - 2.5);
-    const tx = startX + k * (cw + gap), ty = rowsY[r] + arc * arc * 1.6, rot = arc * 3;
+    const [r, k] = slotOf(i), n = ROWS[r];
+    const arc = (k - (n - 1) / 2);
+    const startX = (W - (cw * n + gap * (n - 1))) / 2;
+    const tx = startX + k * (cw + gap), ty = rowsY[r] + arc * arc * 1.1, rot = arc * 2.4;
     el.dataset.t = "translate(" + tx + "px," + ty + "px) rotate(" + rot + "deg)";
-    setTimeout(() => { el.style.transition = "transform .55s cubic-bezier(.2,.8,.2,1)"; el.style.transform = el.dataset.t; }, 120 + i * 70);
+    setTimeout(() => { el.style.transition = "transform .55s cubic-bezier(.2,.8,.2,1)"; el.style.transform = el.dataset.t; }, 120 + i * 45);
     let sx = 0, sy = 0, moved = false;
     el.addEventListener("pointerdown", (ev) => { sx = ev.clientX; sy = ev.clientY; moved = false; });
     el.addEventListener("pointermove", (ev) => { if (Math.hypot(ev.clientX - sx, ev.clientY - sy) > 10) moved = true; });
     el.addEventListener("pointerup", () => { if (!moved) tapCard(el, id); });
   });
-  setTimeout(() => { T.ready = true; cloth.classList.add("ready"); }, 120 + 12 * 70 + 600);
+  setTimeout(() => { T.ready = true; cloth.classList.add("ready"); }, 120 + DECK.length * 45 + 600);
 }
 
 function updateCount() {
@@ -1378,11 +1387,13 @@ function renderSpread(m) {
   m.cards.forEach((id, i) => {
     const slot = document.createElement("button");
     slot.className = "sslot p" + i;
-    slot.innerHTML = '<div class="tcard"><div class="flip"><div class="fb"><img src="assets/sym_orbit.png" alt=""></div><div class="ff"></div></div></div><div class="pl"></div>';
+    slot.innerHTML = '<div class="tcard"><div class="flip"><div class="fb"></div><div class="ff"></div></div></div><div class="pl"></div>';
     slot.querySelector(".pl").textContent = (i + 1) + ". " + sp.pos[i];
     const ff = slot.querySelector(".ff"), c = DECK[id];
-    ff.innerHTML = (c.img ? '<img class="ink" src="' + c.img + '" alt="">' : '<div class="art">' + c.art + '</div>') + '<div class="cn"></div>';
+    ff.innerHTML = '<div class="rn"></div><div class="cn"></div><div class="en"></div>';
+    ff.querySelector(".rn").textContent = c.rn;
     ff.querySelector(".cn").textContent = c.name;
+    ff.querySelector(".en").textContent = c.en;
     slot.onclick = () => revealCard(m, i);
     cloth.appendChild(slot);
   });
@@ -1419,7 +1430,7 @@ async function revealCard(m, i) {
     TAROT_RULES,
     sp.dawn ? DAWN_RULES : "",
     t.type ? "- 원카드 질문 종류: " + ONE_TYPES[t.type].label + (t.type === "yesno" ? " / 이 카드의 기울기: " + c.yn : "") : "",
-    "지금 사용자가 " + (i + 1) + "번째 자리 '" + sp.pos[i] + "'의 카드 '" + c.name + "'을(를) 열었다. 카드 의미: " + c.mean + ".",
+    "지금 사용자가 " + (i + 1) + "번째 자리 '" + sp.pos[i] + "'의 카드 '" + cardLabel(t.cards[i]) + "'을(를) 열었다. 카드 의미: " + c.mean + ".",
     sp.pos.length > 1 ? "이 자리의 의미와 카드의 의미를 설명하고, 사용자가 들려준 기억과 연결해 1~2개의 메시지로 해석하라. 아직 열리지 않은 카드는 말하지 않는다." : "카드의 의미를 설명하고, 사용자가 들려준 기억과 연결해 해석하라.",
     last ? "이것이 마지막 카드다. 모든 카드를 연결해 결론까지 말하고, 마지막 메시지는 이 결과를 보고 어떤 생각이 드는지 사용자에게 묻는 질문 하나로 끝낸다. 전체 3개 메시지 이내." : "",
   ].filter(Boolean).join("\n");
@@ -1428,10 +1439,185 @@ async function revealCard(m, i) {
   if (ok && last) {
     t.stage = "advice"; t.adviceLeft = 3;
     pushMessage("sys", "타로 해석이 끝났어요 · 이어서 이야기하면 조언을 들려줘요");
+    detectSignal("tarot", t.cards);
   }
   paintSpread(m);
   save();
   busy = false; applyLock(); updateHeader();
+}
+
+
+/* ================= 기억 신호 → 선택형 교신 미션 → 기억 복원 ================= */
+const MOON_SVG = SVG('<path d="M25 8a12 12 0 1 0 7 18A10 10 0 0 1 25 8Z"/>');
+const LOCK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+const pad3 = (n) => String(n).padStart(3, "0");
+
+function memoryFragments(key) {
+  return restoredOf(key).map(r => "- MEMORY " + pad3(r.no) + " 「" + r.title + "」 (" + cardLabel(r.card) + "): " + r.text).join("\n") || "- 아직 없음";
+}
+
+function detectSignal(source, cards) {
+  const a = archive();
+  if (a.signals[current] || session.mission) return false;
+  const unfound = (ids) => ids.filter(id => !a.found.includes(id));
+  let pool = source === "tarot" ? unfound(cards || []) : [];
+  if (!pool.length) pool = unfound(DECK.map(c => c.id));
+  if (!pool.length) return false;           // 22장을 모두 발견함
+  const id = source === "tarot" ? pool[0] : pick(pool);
+  a.found.push(id);
+  a.signals[current] = { card: id, ts: Date.now(), source };
+  saveArchive(a);
+  session.sinceSignal = 0;
+  const c = CHARACTERS[current];
+  pushMessage("sys", "기억 신호 감지 · " + cardLabel(id) + " 카드에서 " + c.name + "의 기억 신호가 잡혔어요", { cls: "signal" });
+  pushMessage("model", c.signal);
+  pushMessage("mission", "", { card: id, mid: Date.now() });
+  save();
+  return true;
+}
+
+const missionEls = {};
+function renderMission(m) {
+  const box = document.createElement("div");
+  box.className = "mission";
+  const c = DECK[m.card];
+  box.innerHTML = '<div class="mh"><div class="mc"></div><div><div class="mt">선택형 교신 미션</div><div class="ms"></div></div></div><div class="mopts" style="display:flex;flex-direction:column;gap:6px"></div><div class="mf"></div>';
+  box.querySelector(".mc").textContent = c.rn;
+  box.querySelector(".ms").textContent = cardLabel(m.card) + " · " + CHARACTERS[current].ko + "에게 건넬 것을 골라 주세요";
+  const opts = box.querySelector(".mopts");
+  for (const o of MISSIONS[current]) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "mo"; b.dataset.id = o.id; b.textContent = o.label;
+    b.onclick = () => chooseMission(m, o);
+    opts.appendChild(b);
+  }
+  $("log").appendChild(box);
+  lastRole = null;
+  missionEls[m.mid] = box;
+  paintMission(m);
+  scrollDown();
+}
+function paintMission(m) {
+  const box = missionEls[m.mid];
+  if (!box) return;
+  const a = archive();
+  const done = a.restored.find(r => r.card === m.card && r.member === current);
+  const live = a.signals[current] && a.signals[current].card === m.card;
+  const chosen = session.mission && session.mission.card === m.card ? session.mission.id : (done && done.missionId);
+  for (const b of box.querySelectorAll(".mo")) {
+    b.classList.toggle("on", b.dataset.id === chosen);
+    b.disabled = !live || !!isLocked();
+  }
+  box.querySelector(".mf").textContent = done ? "기억 복원 완료 · MEMORY " + pad3(done.no) + " 「" + done.title + "」"
+    : session.mission && session.mission.card === m.card ? "미션 진행 중 · 다음 메시지로 " + session.mission.guide.replace(/주세요$/, "주면 돼요")
+    : live ? "미션은 선택이에요. 고르지 않고 대화를 이어 가도 괜찮아요. (시연용 미션)" : "지나간 신호예요";
+}
+function repaintMissions() {
+  for (const m of session.messages) if (m.role === "mission") paintMission(m);
+}
+function chooseMission(m, o) {
+  if (busy || isLocked()) return;
+  session.mission = { card: m.card, id: o.id, label: o.label, guide: o.guide };
+  save();
+  repaintMissions();
+  applyLock();
+  input.focus();
+}
+function missionExtra() {
+  const mi = session.mission, c = DECK[mi.card];
+  return [
+    "[선택형 교신 미션 - 사용자에게 보이지 않는 안내]",
+    "- 사용자가 미션 '" + mi.label + "'을(를) 골랐다. 방금 사용자의 메시지가 너를 위해 건넨 것이다.",
+    "- 기억 신호가 잡힌 카드: " + cardLabel(mi.card) + " (" + c.mean + ")",
+    "- 먼저 사용자가 건넨 것을 너의 말투로 받아 준다. 그것을 계기로 흐릿했던 너의 기억 조각 하나가 돌아온다.",
+    "- 돌아온 기억은 '너의 기원'과 어긋나지 않게, 카드의 의미를 실마리로 감각과 감정 위주로 짧게 말한다. 이미 복원된 기억과 겹치지 않게 한다.",
+    "- 사람 이름, 날짜, 회사명, 장소 이름 같은 구체적인 사실은 새로 지어내지 않는다. 사용자를 탓하거나 무언가를 더 해 달라고 조르지 않는다.",
+    "- 2~3개 메시지로 쓴다. 마지막 줄에 [[복원 {\"title\":\"기억 제목(띄어쓰기 포함 10자 안팎)\"}]] 한 줄을 덧붙인다. 이 줄은 사용자에게 보이지 않는다.",
+  ].join("\n");
+}
+function completeMission(title, lines) {
+  const mi = session.mission;
+  if (!mi) return;
+  const a = archive();
+  title = String(title || "").trim().slice(0, 16) || DECK[mi.card].name + "의 기억";
+  const r = { no: a.restored.length + 1, card: mi.card, member: current, title, text: lines.join(" ").slice(0, 300), missionId: mi.id, mission: mi.label, ts: Date.now() };
+  a.restored.push(r);
+  delete a.signals[current];
+  saveArchive(a);
+  session.mission = null;
+  pushMessage("sys", "기억 복원 · MEMORY " + pad3(r.no) + " 「" + r.title + "」 · 교신 기록에 저장됐어요", { cls: "restore" });
+  repaintMissions();
+  applyLock();
+  updateHeader();
+}
+
+/* ---------- 교신 기록 화면 (MEMORY ARCHIVE) ---------- */
+$("archiveBtn").onclick = openArchive;
+$("archClose").onclick = () => { $("arch").hidden = true; };
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function openArchive() {
+  const a = archive();
+  const body = $("archBody");
+  body.textContent = "";
+  const t = el("div", "ar-title");
+  t.append(el("h2", null, "우리의 교신 기록"), el("p", null, nickname + "님과 UNKNOWN이 함께 찾은 기억들"));
+  const sum = el("div", "ar-sum");
+  for (const [v, l] of [[totalTalks(), "교신 기록 수"], [a.found.length + "/" + DECK.length, "발견한 카드"], [a.restored.length, "복원된 기억 수"]]) {
+    const d = el("div"); d.append(el("b", null, String(v)), el("span", null, l)); sum.appendChild(d);
+  }
+  body.append(t, sum);
+
+  // 멤버별 기억 조각
+  const mem = el("div", "ar-mem");
+  const h1 = el("div", "ar-h"); h1.append(el("h3", null, "기억 조각"), el("span", null, "칸 수 미정 · 시연용"));
+  mem.appendChild(h1);
+  for (const k of KEYS) {
+    const c = CHARACTERS[k];
+    const who = el("div", "who"); const ic = el("img"); ic.src = c.sym; ic.alt = ""; who.append(ic, el("span", null, c.name + " · 복원 " + restoredOf(k).length));
+    const strip = el("div", "ar-strip");
+    for (const r of restoredOf(k)) {
+      const f = el("div", "frag open"); const im = el("img"); im.src = c.sym; im.alt = "";
+      const tx = el("div"); tx.append(el("div", null, r.title), el("div", "no", "MEMORY " + pad3(r.no)));
+      f.append(im, tx); strip.appendChild(f);
+    }
+    const sig = a.signals[k];
+    if (sig) { const f = el("div", "frag sig"); f.append(el("div", null, "기억 신호 감지"), el("div", "no", cardLabel(sig.card) + " · 미션 대기")); strip.appendChild(f); }
+    const lk = el("div", "frag lock"); lk.innerHTML = LOCK_SVG; lk.appendChild(el("div", null, "잠긴 기억")); strip.appendChild(lk);
+    mem.append(who, strip);
+  }
+  body.appendChild(mem);
+
+  // 스토리 챕터 칸 (카드 1장 = 스토리 1개)
+  const chs = el("div", "ar-mem");
+  const h2 = el("div", "ar-h"); h2.append(el("h3", null, "스토리 챕터"), el("span", null, a.restored.length + " / 22 열림"));
+  const grid = el("div", "ar-ch");
+  for (const c of DECK) {
+    const r = a.restored.find(x => x.card === c.id);
+    const found = a.found.includes(c.id);
+    const cell = el("div", "chc" + (r ? " open" : found ? " found" : ""));
+    cell.appendChild(el("b", null, c.rn));
+    cell.appendChild(el("div", null, r || found ? c.name : "잠김"));
+    if (r) cell.appendChild(el("div", null, CHARACTERS[r.member].ko + " · " + r.title));
+    else if (found) cell.appendChild(el("div", null, "신호 감지"));
+    grid.appendChild(cell);
+  }
+  chs.append(h2, grid, el("p", "ar-note", "카드 1장 = 스토리 1개. 카드는 멤버별로 나누지 않고 셋 다 22장을 씁니다. 카드별 챕터 내용은 기획 미정이라, 시연판에서는 기억을 복원한 카드의 챕터 칸이 열려요."));
+  body.appendChild(chs);
+
+  // 최근 복원된 기억
+  const rec = el("div", "ar-recent");
+  const h3 = el("div", "ar-h"); h3.append(el("h3", null, "최근 복원된 기억"), el("span", null, "눌러서 펼치기"));
+  rec.appendChild(h3);
+  const list = a.restored.slice().reverse().slice(0, 6);
+  if (!list.length) rec.appendChild(el("p", "ar-empty", "아직 복원된 기억이 없어요. 대화나 타로 중에 기억 신호가 잡히면 미션을 골라 보세요."));
+  for (const r of list) {
+    const b = el("button", "rc"); b.type = "button";
+    b.append(el("div", "a", CHARACTERS[r.member].name + " — " + r.title), el("div", "b", "MEMORY " + pad3(r.no) + " · " + cardLabel(r.card) + " · " + mdhm(r.ts)), el("div", "c", r.text));
+    b.onclick = () => b.classList.toggle("on");
+    rec.appendChild(b);
+  }
+  body.append(rec, el("p", "ar-note", "기억 내용은 교신 중 AI가 만든 시연용 문장이에요. 기록은 이 기기에만 저장됩니다."));
+  $("arch").hidden = false;
 }
 
 /* ================= 시작 ================= */
